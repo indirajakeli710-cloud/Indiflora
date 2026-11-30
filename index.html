@@ -57,7 +57,7 @@ const plants=[
 {name:"მიხაკი",price:5,icon:"🌺"},
 {name:"გარდენია",price:50,icon:"🌼"},
 {name:"ნანდინა",price:45,icon:"🌿"},
-{name:"ფიკუსი",price:80,icon:"🪴"},
+{name:"ფიკუსი",price:80,icon:"🪴",description:"სიმაღლე: 1.35 მ · ერთღეროიანი",stock:20},
 {name:"შეფლერა",price:120,icon:"🌱"}
 ];
 let cart=[];
@@ -65,6 +65,8 @@ document.getElementById("shop").innerHTML=plants.map((p,i)=>`
 <div class="product">
 <div class="flower">${p.icon}</div>
 <h3>${p.name}</h3>
+${p.description ? `<p>${p.description}</p>` : ""}
+${p.stock != null ? `<p>მარაგში: ${p.stock} ცალი</p>` : ""}
 <p>${p.price} ₾</p>
 <button onclick="add(${i})">კალათაში დამატება</button>
 </div>`).join("");
