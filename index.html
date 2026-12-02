@@ -27,9 +27,11 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 .variants{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
 .variants li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.92rem;background:#eef4e9;border-radius:6px;padding:6px 8px}
 .variants data{font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}
-.variants button,.variants .cart-shortcut{grid-column:1 / -1}
+.variants button{grid-column:1 / -1}
 .variants button{min-height:44px}
-.cart-shortcut{display:block;text-align:center;padding:6px;color:#173e30}
+#continue-shopping{display:inline-block;margin-top:8px;padding:12px;color:#173e30}
+#cart{scroll-margin-top:12px}
+#cart:focus{outline:2px solid #226b45;outline-offset:2px}
 @media(max-width:540px){.products{grid-template-columns:1fr}}
 </style>
 </head>
@@ -42,7 +44,7 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <a href="#">მთავარი</a>
 <a href="#shop">მაღაზია</a>
 <a href="#plant-catalog">კატალოგი</a>
-<a href="#cart">კალათა</a>
+<a href="#cart">კალათა <span id="cart-count"></span></a>
 <a href="#about">ჩვენ შესახებ</a>
 </nav>
 <main>
@@ -307,11 +309,13 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
   </article>
 </div>
 </section>
-<section id="cart">
-<h2>🛒 ჩემი კალათა</h2>
+<section id="cart" tabindex="-1" aria-labelledby="cart-heading">
+<h2 id="cart-heading">🛒 ჩემი კალათა</h2>
+<p id="empty-cart">კალათა ცარიელია.</p>
 <div id="items"></div>
 <h3>ჯამი: <span id="total">0</span> ₾</h3>
-<button onclick="clearCart()">კალათის გასუფთავება</button>
+<button id="clear-cart" type="button" onclick="clearCart()" hidden>კალათის გასუფთავება</button>
+<a id="continue-shopping" href="#plant-catalog">მცენარეების არჩევის გაგრძელება</a>
 </section>
 <section id="about">
 <h2>ჩვენ შესახებ</h2>
@@ -330,7 +334,9 @@ const plants=[
 {name:"ფიკუსი",price:80,icon:"🪴",description:"სიმაღლე: 1.35 მ · ერთღეროიანი",stock:20,image:"ficus.jpg"},
 {name:"შეფლერა",price:120,icon:"🌱"}
 ];
-let cart=[];
+const cartStorageKey = "indiflora.cart.v1";
+const productsByName = new Map(plants.map(product => [product.name, product]));
+let cart = [];
 document.getElementById("shop").innerHTML=plants.map((p,i)=>`
 <div class="product">
 <div class="flower">${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:190px;object-fit:contain;display:block;border-radius:8px" onerror="this.parentElement.textContent=\'🪴\'">` : p.icon}</div>
@@ -338,13 +344,10 @@ document.getElementById("shop").innerHTML=plants.map((p,i)=>`
 ${p.description ? `<p>${p.description}</p>` : ""}
 ${p.stock != null ? `<p>მარაგში: ${p.stock} ცალი</p>` : ""}
 <p>${p.price} ₾</p>
-<button type="button" onclick="addToCart(plants[${i}], this)">კალათაში დამატება</button>
+<button id="shop-product-${i + 1}" type="button" onclick="addToCart(plants[${i}], this)">კალათაში დამატება</button>
 </div>`).join("");
 
-const cartShortcut = document.createElement("a");
-cartShortcut.href = "#cart";
-cartShortcut.className = "cart-shortcut";
-
+let variantNumber = 0;
 for (const card of document.querySelectorAll(".catalog-grid article")) {
   const plantName = card.querySelector("h3").textContent;
   for (const row of card.querySelectorAll(".variants li")) {
@@ -353,8 +356,10 @@ for (const card of document.querySelectorAll(".catalog-grid article")) {
       name: plantName + " · " + variant,
       price: Number(row.querySelector("data").value)
     };
+    productsByName.set(product.name, product);
     const button = document.createElement("button");
     button.type = "button";
+    button.id = "catalog-variant-" + (++variantNumber);
     button.textContent = "კალათაში დამატება";
     button.setAttribute("aria-label", button.textContent + " — " + product.name);
     button.addEventListener("click", () => addToCart(product, button));
@@ -362,11 +367,34 @@ for (const card of document.querySelectorAll(".catalog-grid article")) {
   }
 }
 
+function restoreCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
+    cart = Array.isArray(saved)
+      ? saved.map(name => productsByName.get(name)).filter(Boolean)
+      : [];
+  } catch {
+    // Keep the in-page cart when browser storage is unavailable.
+  }
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(cartStorageKey, JSON.stringify(cart.map(product => product.name)));
+  } catch {
+    // Shopping can continue in this tab when storage is unavailable.
+  }
+}
+
 function addToCart(product, button) {
   cart.push(product);
+  saveCart();
   update();
-  cartShortcut.textContent = "კალათის ნახვა (" + cart.length + ")";
-  button.after(cartShortcut);
+  document.getElementById("continue-shopping").href = "#" + button.id;
+  window.location.hash = "cart";
+  const cartSection = document.getElementById("cart");
+  cartSection.focus({preventScroll: true});
+  cartSection.scrollIntoView({block: "start"});
 }
 
 function formatPrice(price) {
@@ -374,6 +402,9 @@ function formatPrice(price) {
 }
 
 function update() {
+  document.getElementById("cart-count").textContent = cart.length ? "(" + cart.length + ")" : "";
+  document.getElementById("empty-cart").hidden = cart.length > 0;
+  document.getElementById("clear-cart").hidden = cart.length === 0;
   const lines = cart.map(product => {
     const line = document.createElement("p");
     line.textContent = product.name + " — " + formatPrice(product.price) + " ₾";
@@ -386,9 +417,22 @@ function update() {
 
 function clearCart() {
   cart = [];
-  cartShortcut.remove();
+  saveCart();
   update();
 }
+
+window.addEventListener("storage", event => {
+  if (event.key === cartStorageKey || event.key === null) {
+    restoreCart();
+    update();
+  }
+});
+window.addEventListener("pageshow", () => {
+  restoreCart();
+  update();
+});
+restoreCart();
+update();
 </script>
 </body>
 </html>
