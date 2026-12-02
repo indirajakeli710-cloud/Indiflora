@@ -25,8 +25,11 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 .catalog-grid h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
 .catalog-grid p{margin:5px 0;color:#496351;font-style:italic}
 .variants{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
-.variants li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.92rem;background:#eef4e9;border-radius:6px;padding:6px 8px}
-.variants strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.variants li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:.92rem;background:#eef4e9;border-radius:6px;padding:6px 8px}
+.variants data{font-weight:bold;white-space:nowrap;font-variant-numeric:tabular-nums}
+.variants button,.variants .cart-shortcut{grid-column:1 / -1}
+.variants button{min-height:44px}
+.cart-shortcut{display:block;text-align:center;padding:6px;color:#173e30}
 @media(max-width:540px){.products{grid-template-columns:1fr}}
 </style>
 </head>
@@ -55,251 +58,251 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
     <h3>ალოკაზია</h3>
     <p lang="la">Alocasia</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>34,92 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კალათეა</h3>
     <p lang="la">Calathea</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>34,92 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>61,87 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
+      <li><span>17 სმ</span> <data value="61.87">61,87 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კარიოტა</h3>
     <p lang="la">Caryota mitis</p>
     <ul class="variants">
-      <li><span>1 ცალი</span> <strong>247,48 ₾</strong></li>
+      <li><span>1 ცალი</span> <data value="247.48">247,48 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ქლოროფიტუმი</h3>
     <p lang="la">Chlorophytum</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <strong>29,94 ₾</strong></li>
+      <li><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კროტონი „პეტრა“</h3>
     <p lang="la">Codiaeum ‘Petra’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>43,90 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დიფენბახია „კამილა კომპაქტა“</h3>
     <p lang="la">Dieffenbachia ‘Camilla Compacta’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>43,90 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დიფენბახია „ტროპიკ სნოუ“</h3>
     <p lang="la">Dieffenbachia ‘Tropic Snow’</p>
     <ul class="variants">
-      <li><span>17 სმ</span> <strong>43,90 ₾</strong></li>
-      <li><span>21 სმ</span> <strong>89,82 ₾</strong></li>
-      <li><span>35 სმ</span> <strong>138,71 ₾</strong></li>
+      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li><span>21 სმ</span> <data value="89.82">89,82 ₾</data></li>
+      <li><span>35 სმ</span> <data value="138.71">138,71 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დრაცენა მარგინატა</h3>
     <p lang="la">Dracaena marginata</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 15 სმ</span> <strong>22,95 ₾</strong></li>
-      <li><span>ორღეროიანი · 15 / 30 სმ</span> <strong>58,87 ₾</strong></li>
-      <li><span>ორღეროიანი · 15 / 45 სმ</span> <strong>64,87 ₾</strong></li>
-      <li><span>ორღეროიანი · 30 / 60 სმ</span> <strong>79,83 ₾</strong></li>
-      <li><span>სამღეროიანი</span> <strong>96,80 ₾</strong></li>
+      <li><span>ერთღეროიანი · 15 სმ</span> <data value="22.95">22,95 ₾</data></li>
+      <li><span>ორღეროიანი · 15 / 30 სმ</span> <data value="58.87">58,87 ₾</data></li>
+      <li><span>ორღეროიანი · 15 / 45 სმ</span> <data value="64.87">64,87 ₾</data></li>
+      <li><span>ორღეროიანი · 30 / 60 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li><span>სამღეროიანი</span> <data value="96.80">96,80 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>არეკას პალმა</h3>
     <p lang="la">Dypsis lutescens</p>
     <ul class="variants">
-      <li><span>24 სმ</span> <strong>296,38 ₾</strong></li>
+      <li><span>24 სმ</span> <data value="296.38">296,38 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ექინოკაქტუსი</h3>
     <p lang="la">Echinocactus</p>
     <ul class="variants">
-      <li><span>5.5 სმ</span> <strong>5,00 ₾</strong></li>
+      <li><span>5.5 სმ</span> <data value="5.00">5,00 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ეპიპრემნუმი</h3>
     <p lang="la">Epipremnum</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <strong>33,93 ₾</strong></li>
-      <li><span>ხავსის საყრდენზე · 100 სმ</span> <strong>138,71 ₾</strong></li>
-      <li><span>ხავსის საყრდენზე · 60 სმ</span> <strong>96,80 ₾</strong></li>
+      <li><span>ჩამოსაკიდი</span> <data value="33.93">33,93 ₾</data></li>
+      <li><span>ხავსის საყრდენზე · 100 სმ</span> <data value="138.71">138,71 ₾</data></li>
+      <li><span>ხავსის საყრდენზე · 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ბენჯამინის ფიკუსი</h3>
     <p lang="la">Ficus benjamina</p>
     <ul class="variants">
-      <li><span>105 სმ</span> <strong>79,83 ₾</strong></li>
-      <li><span>150 სმ</span> <strong>139,70 ₾</strong></li>
+      <li><span>105 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li><span>150 სმ</span> <data value="139.70">139,70 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „ბელიზი“</h3>
     <p lang="la">Ficus elastica ‘Belize’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>ერთღეროიანი · 17 სმ</span> <strong>43,90 ₾</strong></li>
-      <li><span>ორღეროიანი</span> <strong>79,83 ₾</strong></li>
+      <li><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>ერთღეროიანი · 17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „რობუსტა“</h3>
     <p lang="la">Ficus elastica ‘Robusta’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>ორღეროიანი</span> <strong>79,83 ₾</strong></li>
+      <li><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „ტინეკე“</h3>
     <p lang="la">Ficus elastica ‘Tineke’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 17 სმ</span> <strong>43,90 ₾</strong></li>
-      <li><span>ორღეროიანი</span> <strong>79,83 ₾</strong></li>
-      <li><span>დაწნული ღეროთი</span> <strong>131,72 ₾</strong></li>
+      <li><span>ერთღეროიანი · 17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
+      <li><span>დაწნული ღეროთი</span> <data value="131.72">131,72 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფუქსია</h3>
     <p lang="la">Fuchsia</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>14,97 ₾</strong></li>
-      <li><span>ჩამოსაკიდი</span> <strong>49,90 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="14.97">14,97 ₾</data></li>
+      <li><span>ჩამოსაკიდი</span> <data value="49.90">49,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ჰავორთია</h3>
     <p lang="la">Haworthia</p>
     <ul class="variants">
-      <li><span>5.5 სმ</span> <strong>6,98 ₾</strong></li>
+      <li><span>5.5 სმ</span> <data value="6.98">6,98 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კენტიას პალმა</h3>
     <p lang="la">Howea forsteriana</p>
     <ul class="variants">
-      <li><span>24 სმ</span> <strong>351,26 ₾</strong></li>
+      <li><span>24 სმ</span> <data value="351.26">351,26 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კალანხოე</h3>
     <p lang="la">Kalanchoe</p>
     <ul class="variants">
-      <li><span>10.5 სმ</span> <strong>19,95 ₾</strong></li>
-      <li><span>6 სმ</span> <strong>9,98 ₾</strong></li>
+      <li><span>10.5 სმ</span> <data value="19.95">19,95 ₾</data></li>
+      <li><span>6 სმ</span> <data value="9.98">9,98 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>მონსტერა</h3>
     <p lang="la">Monstera</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>22,95 ₾</strong></li>
-      <li><span>19 სმ</span> <strong>86,82 ₾</strong></li>
-      <li><span>30 სმ</span> <strong>121,74 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="22.95">22,95 ₾</data></li>
+      <li><span>19 სმ</span> <data value="86.82">86,82 ₾</data></li>
+      <li><span>30 სმ</span> <data value="121.74">121,74 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>პახირა</h3>
     <p lang="la">Pachira</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>35,92 ₾</strong></li>
-      <li><span>60 სმ</span> <strong>226,52 ₾</strong></li>
-      <li><span>80 სმ</span> <strong>261,44 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="35.92">35,92 ₾</data></li>
+      <li><span>60 სმ</span> <data value="226.52">226,52 ₾</data></li>
+      <li><span>80 სმ</span> <data value="261.44">261,44 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>პეტუნია</h3>
     <p lang="la">Petunia</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <strong>34,92 ₾</strong></li>
+      <li><span>ჩამოსაკიდი</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფილოდენდრონი „როხო კონგო“</h3>
     <p lang="la">Philodendron ‘Rojo Congo’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>34,92 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ვარდი</h3>
     <p lang="la">Rosa</p>
     <ul class="variants">
-      <li><span>13 სმ</span> <strong>17,97 ₾</strong></li>
+      <li><span>13 სმ</span> <data value="17.97">17,97 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სანსევიერია</h3>
     <p lang="la">Sansevieria</p>
     <ul class="variants">
-      <li><span>8.5 სმ</span> <strong>17,97 ₾</strong></li>
-      <li><span>12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>14 სმ</span> <strong>33,93 ₾</strong></li>
+      <li><span>8.5 სმ</span> <data value="17.97">17,97 ₾</data></li>
+      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>14 სმ</span> <data value="33.93">33,93 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>შეფლერა</h3>
     <p lang="la">Schefflera</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>26,95 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>43,90 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სპათიფილუმი</h3>
     <p lang="la">Spathiphyllum</p>
     <ul class="variants">
-      <li><span>17 სმ</span> <strong>34,92 ₾</strong></li>
+      <li><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სტრელიცია</h3>
     <p lang="la">Strelitzia</p>
     <ul class="variants">
-      <li><span>19 სმ</span> <strong>63,87 ₾</strong></li>
+      <li><span>19 სმ</span> <data value="63.87">63,87 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ტრადესკანცია</h3>
     <p lang="la">Tradescantia</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <strong>29,94 ₾</strong></li>
+      <li><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>იუკა</h3>
     <p lang="la">Yucca</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი</span> <strong>26,95 ₾</strong></li>
-      <li><span>ორღეროიანი · 30 / 60 სმ</span> <strong>96,80 ₾</strong></li>
-      <li><span>ორღეროიანი · 45 / 90 სმ</span> <strong>122,74 ₾</strong></li>
-      <li><span>სამღეროიანი · 30 / 60 / 90 სმ</span> <strong>175,62 ₾</strong></li>
-      <li><span>სამღეროიანი · 30 / 75 / 120 სმ</span> <strong>281,41 ₾</strong></li>
-      <li><span>სამღეროიანი · 45 / 90 / 150 სმ</span> <strong>334,29 ₾</strong></li>
+      <li><span>ერთღეროიანი</span> <data value="26.95">26,95 ₾</data></li>
+      <li><span>ორღეროიანი · 30 / 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
+      <li><span>ორღეროიანი · 45 / 90 სმ</span> <data value="122.74">122,74 ₾</data></li>
+      <li><span>სამღეროიანი · 30 / 60 / 90 სმ</span> <data value="175.62">175,62 ₾</data></li>
+      <li><span>სამღეროიანი · 30 / 75 / 120 სმ</span> <data value="281.41">281,41 ₾</data></li>
+      <li><span>სამღეროიანი · 45 / 90 / 150 სმ</span> <data value="334.29">334,29 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ზამიოკულკასი</h3>
     <p lang="la">Zamioculcas</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <strong>43,90 ₾</strong></li>
-      <li><span>17 სმ</span> <strong>79,83 ₾</strong></li>
-      <li><span>21 სმ</span> <strong>131,72 ₾</strong></li>
+      <li><span>12 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li><span>17 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li><span>21 სმ</span> <data value="131.72">131,72 ₾</data></li>
     </ul>
   </article>
 </div>
@@ -335,19 +338,56 @@ document.getElementById("shop").innerHTML=plants.map((p,i)=>`
 ${p.description ? `<p>${p.description}</p>` : ""}
 ${p.stock != null ? `<p>მარაგში: ${p.stock} ცალი</p>` : ""}
 <p>${p.price} ₾</p>
-<button onclick="add(${i})">კალათაში დამატება</button>
+<button type="button" onclick="addToCart(plants[${i}], this)">კალათაში დამატება</button>
 </div>`).join("");
-function add(i){
-cart.push(plants[i]);
-update();
+
+const cartShortcut = document.createElement("a");
+cartShortcut.href = "#cart";
+cartShortcut.className = "cart-shortcut";
+
+for (const card of document.querySelectorAll(".catalog-grid article")) {
+  const plantName = card.querySelector("h3").textContent;
+  for (const row of card.querySelectorAll(".variants li")) {
+    const variant = row.querySelector("span").textContent;
+    const product = {
+      name: plantName + " · " + variant,
+      price: Number(row.querySelector("data").value)
+    };
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "კალათაში დამატება";
+    button.setAttribute("aria-label", button.textContent + " — " + product.name);
+    button.addEventListener("click", () => addToCart(product, button));
+    row.append(button);
+  }
 }
-function update(){
-document.getElementById("items").innerHTML=cart.map(p=>`<p>${p.name} — ${p.price} ₾</p>`).join("");
-document.getElementById("total").textContent=cart.reduce((a,p)=>a+p.price,0).toFixed(2);
+
+function addToCart(product, button) {
+  cart.push(product);
+  update();
+  cartShortcut.textContent = "კალათის ნახვა (" + cart.length + ")";
+  button.after(cartShortcut);
 }
-function clearCart(){
-cart=[];
-update();
+
+function formatPrice(price) {
+  return price.toFixed(2).replace(".", ",");
+}
+
+function update() {
+  const lines = cart.map(product => {
+    const line = document.createElement("p");
+    line.textContent = product.name + " — " + formatPrice(product.price) + " ₾";
+    return line;
+  });
+  document.getElementById("items").replaceChildren(...lines);
+  const totalTetri = cart.reduce((sum, product) => sum + Math.round(product.price * 100), 0);
+  document.getElementById("total").textContent = formatPrice(totalTetri / 100);
+}
+
+function clearCart() {
+  cart = [];
+  cartShortcut.remove();
+  update();
 }
 </script>
 </body>
