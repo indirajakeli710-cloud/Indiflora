@@ -19,6 +19,14 @@ main{padding:20px;max-width:1000px;margin:auto}
 button{background:#226b45;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer}
 footer{text-align:center;background:#103d2d;color:white;padding:25px}
 section{background:white;padding:20px;border-radius:15px;margin-top:25px}
+
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px}
+.catalog-grid article{padding:14px;border:1px solid #dbe5db;border-radius:10px;min-width:0}
+.catalog-grid h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.catalog-grid p{margin:5px 0;color:#496351;font-style:italic}
+.variants{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.variants li{font-size:.92rem;background:#eef4e9;border-radius:6px;padding:4px 8px}
+@media(max-width:540px){.products{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -29,6 +37,7 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <nav>
 <a href="#">მთავარი</a>
 <a href="#shop">მაღაზია</a>
+<a href="#plant-catalog">კატალოგი</a>
 <a href="#cart">კალათა</a>
 <a href="#about">ჩვენ შესახებ</a>
 </nav>
@@ -37,6 +46,176 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <p>აღმოაჩინე შენი საყვარელი მცენარეები</p>
 <p>საცდელი კატალოგი</p>
 <div class="products" id="shop"></div>
+<section id="plant-catalog" aria-labelledby="catalog-heading">
+<h2 id="catalog-heading">მცენარეების კატალოგი</h2>
+<p>ამ ჩამონათვალში თითოეული მცენარის ფასი დასაზუსტებელია.</p>
+<div class="catalog-grid">
+  <article>
+    <h3>ალოკაზია</h3>
+    <p lang="la">Alocasia</p>
+    <ul class="variants"><li>12 სმ</li></ul>
+  </article>
+  <article>
+    <h3>კალათეა</h3>
+    <p lang="la">Calathea</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>კარიოტა</h3>
+    <p lang="la">Caryota mitis</p>
+  </article>
+  <article>
+    <h3>ქლოროფიტუმი</h3>
+    <p lang="la">Chlorophytum</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>კროტონი „პეტრა“</h3>
+    <p lang="la">Codiaeum ‘Petra’</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>დიფენბახია „კამილა კომპაქტა“</h3>
+    <p lang="la">Dieffenbachia ‘Camilla Compacta’</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>დიფენბახია „ტროპიკ სნოუ“</h3>
+    <p lang="la">Dieffenbachia ‘Tropic Snow’</p>
+    <ul class="variants"><li>17 სმ</li><li>21 სმ</li><li>35 სმ</li></ul>
+  </article>
+  <article>
+    <h3>დრაცენა მარგინატა</h3>
+    <p lang="la">Dracaena marginata</p>
+    <ul class="variants"><li>ერთღეროიანი · 15 სმ</li><li>ორღეროიანი · 15 / 30 სმ</li><li>ორღეროიანი · 15 / 45 სმ</li><li>ორღეროიანი · 30 / 60 სმ</li><li>სამღეროიანი</li></ul>
+  </article>
+  <article>
+    <h3>არეკას პალმა</h3>
+    <p lang="la">Dypsis lutescens</p>
+    <ul class="variants"><li>24 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ექინოკაქტუსი</h3>
+    <p lang="la">Echinocactus</p>
+    <ul class="variants"><li>5.5 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ეპიპრემნუმი</h3>
+    <p lang="la">Epipremnum</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li><li>ხავსის საყრდენზე · 100 სმ</li><li>ხავსის საყრდენზე · 60 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ბენჯამინის ფიკუსი</h3>
+    <p lang="la">Ficus benjamina</p>
+    <ul class="variants"><li>105 სმ</li><li>150 სმ</li><li>დაწნული ღეროთი · 60 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ფიკუსი „ბელიზი“</h3>
+    <p lang="la">Ficus elastica ‘Belize’</p>
+    <ul class="variants"><li>ერთღეროიანი · 12 სმ</li><li>ერთღეროიანი · 17 სმ</li><li>ორღეროიანი</li></ul>
+  </article>
+  <article>
+    <h3>ფიკუსი „რობუსტა“</h3>
+    <p lang="la">Ficus elastica ‘Robusta’</p>
+    <ul class="variants"><li>ერთღეროიანი · 12 სმ</li><li>ორღეროიანი</li></ul>
+  </article>
+  <article>
+    <h3>ფიკუსი „ტინეკე“</h3>
+    <p lang="la">Ficus elastica ‘Tineke’</p>
+    <ul class="variants"><li>ერთღეროიანი · 17 სმ</li><li>ორღეროიანი</li><li>დაწნული ღეროთი</li></ul>
+  </article>
+  <article>
+    <h3>ფუქსია</h3>
+    <p lang="la">Fuchsia</p>
+    <ul class="variants"><li>12 სმ</li><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>ჰავორთია</h3>
+    <p lang="la">Haworthia</p>
+    <ul class="variants"><li>5.5 სმ</li></ul>
+  </article>
+  <article>
+    <h3>სურო</h3>
+    <p lang="la">Hedera</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>კენტიას პალმა</h3>
+    <p lang="la">Howea forsteriana</p>
+    <ul class="variants"><li>24 სმ</li></ul>
+  </article>
+  <article>
+    <h3>კალანხოე</h3>
+    <p lang="la">Kalanchoe</p>
+    <ul class="variants"><li>10.5 სმ</li><li>6 სმ</li></ul>
+  </article>
+  <article>
+    <h3>მონსტერა</h3>
+    <p lang="la">Monstera</p>
+    <ul class="variants"><li>12 სმ</li><li>19 სმ</li><li>30 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ნეფროლეპისი</h3>
+    <p lang="la">Nephrolepis</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>პახირა</h3>
+    <p lang="la">Pachira</p>
+    <ul class="variants"><li>12 სმ</li><li>60 სმ</li><li>80 სმ</li></ul>
+  </article>
+  <article>
+    <h3>პეტუნია</h3>
+    <p lang="la">Petunia</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>ფილოდენდრონი „როხო კონგო“</h3>
+    <p lang="la">Philodendron ‘Rojo Congo’</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ვარდი</h3>
+    <p lang="la">Rosa</p>
+    <ul class="variants"><li>13 სმ</li></ul>
+  </article>
+  <article>
+    <h3>სანსევიერია</h3>
+    <p lang="la">Sansevieria</p>
+    <ul class="variants"><li>12 სმ</li><li>14 სმ</li><li>17 სმ</li><li>21 სმ</li><li>8.5 სმ</li></ul>
+  </article>
+  <article>
+    <h3>შეფლერა</h3>
+    <p lang="la">Schefflera</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>სპათიფილუმი</h3>
+    <p lang="la">Spathiphyllum</p>
+    <ul class="variants"><li>17 სმ</li></ul>
+  </article>
+  <article>
+    <h3>სტრელიცია</h3>
+    <p lang="la">Strelitzia</p>
+    <ul class="variants"><li>19 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ტრადესკანცია</h3>
+    <p lang="la">Tradescantia</p>
+    <ul class="variants"><li>ჩამოსაკიდი</li></ul>
+  </article>
+  <article>
+    <h3>იუკა</h3>
+    <p lang="la">Yucca</p>
+    <ul class="variants"><li>ერთღეროიანი</li><li>ორღეროიანი · 30 / 60 სმ</li><li>ორღეროიანი · 45 / 90 სმ</li><li>სამღეროიანი · 30 / 60 / 90 სმ</li><li>სამღეროიანი · 30 / 75 / 120 სმ</li><li>სამღეროიანი · 45 / 90 / 150 სმ</li></ul>
+  </article>
+  <article>
+    <h3>ზამიოკულკასი</h3>
+    <p lang="la">Zamioculcas</p>
+    <ul class="variants"><li>12 სმ</li><li>17 სმ</li><li>21 სმ</li></ul>
+  </article>
+</div>
+</section>
 <section id="cart">
 <h2>🛒 ჩემი კალათა</h2>
 <div id="items"></div>
