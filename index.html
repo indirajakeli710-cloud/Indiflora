@@ -32,6 +32,15 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 #continue-shopping{display:inline-block;margin-top:8px;padding:12px;color:#173e30}
 #cart{scroll-margin-top:12px}
 #cart:focus{outline:2px solid #226b45;outline-offset:2px}
+[hidden]{display:none!important}
+#buy-cart{display:block;width:100%;min-height:48px;font-size:1.05rem;font-weight:bold;margin:12px 0}
+#clear-cart{background:transparent;color:#496351;border:1px solid #b8c9b9;font-size:.86rem;margin:8px 0}
+#checkout{margin:16px 0;padding:16px;border:1px solid #dbe5db;border-radius:12px;background:#f5f8f3;scroll-margin-top:12px}
+#checkout-form{display:grid;gap:12px}
+#checkout-form label{display:grid;gap:5px;font-weight:bold}
+#checkout-form input,#checkout-form textarea{width:100%;min-width:0;border:1px solid #b8c9b9;border-radius:8px;padding:11px;font:inherit;font-size:16px;background:white;color:#173e30}
+#checkout-form button{min-height:48px;font-weight:bold}
+#checkout-note{font-size:.9rem;line-height:1.5}
 @media(max-width:540px){.products{grid-template-columns:1fr}}
 </style>
 </head>
@@ -314,6 +323,20 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <p id="empty-cart">კალათა ცარიელია.</p>
 <div id="items"></div>
 <h3>ჯამი: <span id="total">0</span> ₾</h3>
+<button id="buy-cart" type="button" aria-controls="checkout" aria-expanded="false" hidden>ყიდვა / შეკვეთის გაფორმება</button>
+<div id="checkout" hidden>
+<h3>შეკვეთის მონაცემები</h3>
+<form id="checkout-form">
+<label>სახელი და გვარი<input id="order-name" name="name" autocomplete="name" required maxlength="120"></label>
+<label>ტელეფონის ნომერი<input id="order-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label>ქალაქი<input id="order-city" name="city" autocomplete="address-level2" placeholder="მაგ. ბათუმი" required maxlength="100"></label>
+<label>მისამართი<input id="order-address" name="address" autocomplete="street-address" required maxlength="250"></label>
+<label>დამატებითი კომენტარი (არასავალდებულო)<textarea id="order-note" name="note" rows="2" maxlength="500"></textarea></label>
+<p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
+<button type="submit">შეკვეთის გაგზავნა WhatsApp-ზე</button>
+<p id="checkout-status" role="status" hidden></p>
+</form>
+</div>
 <button id="clear-cart" type="button" onclick="clearCart()" hidden>კალათის გასუფთავება</button>
 <a id="continue-shopping" href="#plant-catalog">მცენარეების არჩევის გაგრძელება</a>
 </section>
@@ -405,6 +428,12 @@ function update() {
   document.getElementById("cart-count").textContent = cart.length ? "(" + cart.length + ")" : "";
   document.getElementById("empty-cart").hidden = cart.length > 0;
   document.getElementById("clear-cart").hidden = cart.length === 0;
+  const buyButton = document.getElementById("buy-cart");
+  buyButton.hidden = cart.length === 0;
+  if (!cart.length) {
+    document.getElementById("checkout").hidden = true;
+    buyButton.setAttribute("aria-expanded", "false");
+  }
   const lines = cart.map(product => {
     const line = document.createElement("p");
     line.textContent = product.name + " — " + formatPrice(product.price) + " ₾";
@@ -413,9 +442,61 @@ function update() {
   document.getElementById("items").replaceChildren(...lines);
   const totalTetri = cart.reduce((sum, product) => sum + Math.round(product.price * 100), 0);
   document.getElementById("total").textContent = formatPrice(totalTetri / 100);
+  document.getElementById("checkout-total").textContent = formatPrice(totalTetri / 100) + " ₾";
 }
 
+const buyButton = document.getElementById("buy-cart");
+buyButton.addEventListener("click", () => {
+  if (!cart.length) return;
+  const checkout = document.getElementById("checkout");
+  checkout.hidden = false;
+  buyButton.setAttribute("aria-expanded", "true");
+  checkout.scrollIntoView({block:"start"});
+  document.getElementById("order-name").focus({preventScroll:true});
+});
+
+document.getElementById("checkout-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!cart.length) return;
+  const fields = ["order-name", "order-phone", "order-city", "order-address"];
+  for (const id of fields) {
+    const field = document.getElementById(id);
+    if (!field.value.trim()) {
+      field.focus();
+      return;
+    }
+  }
+  const value = id => document.getElementById(id).value.trim();
+  const grouped = new Map();
+  for (const product of cart) {
+    const existing = grouped.get(product.name);
+    if (existing) existing.qty++;
+    else grouped.set(product.name, {product, qty:1});
+  }
+  const orderLines = Array.from(grouped.values(), ({product, qty}) =>
+    product.name + " × " + qty + " — " + formatPrice(Math.round(product.price * 100) * qty / 100) + " ₾");
+  const totalTetri = cart.reduce((sum, product) => sum + Math.round(product.price * 100), 0);
+  const message = [
+    "გამარჯობა! მსურს INDIFLORA-ზე შეკვეთის გაფორმება.",
+    "",
+    ...orderLines,
+    "",
+    "მცენარეების ჯამი: " + formatPrice(totalTetri / 100) + " ₾",
+    "სახელი: " + value("order-name"),
+    "ტელეფონი: " + value("order-phone"),
+    "ქალაქი: " + value("order-city"),
+    "მისამართი: " + value("order-address"),
+    ...(value("order-note") ? ["კომენტარი: " + value("order-note")] : []),
+    "გთხოვთ დამიდასტუროთ მარაგი, მიწოდება და გადახდის პირობები."
+  ].join("\n");
+  const status = document.getElementById("checkout-status");
+  status.textContent = "WhatsApp-ში გაგზავნეთ გამზადებული შეტყობინება. კალათა შენარჩუნებულია.";
+  status.hidden = false;
+  window.location.href = "https://wa.me/995571276816?text=" + encodeURIComponent(message);
+});
+
 function clearCart() {
+  if (!cart.length || !window.confirm("ნამდვილად გსურთ კალათის გასუფთავება?")) return;
   cart = [];
   saveCart();
   update();
