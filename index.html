@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>INDIFLORA</title>
+<title>INDIFLORA · მცენარეების ონლაინ მაღაზია</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f8f3;color:#173e30}
@@ -42,6 +41,32 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 #checkout-form button{min-height:48px;font-weight:bold}
 #checkout-note{font-size:.9rem;line-height:1.5}
 @media(max-width:540px){.products{grid-template-columns:1fr}}
+body{font-size:1rem;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a2610f;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+nav{position:sticky;top:0;z-index:2;align-items:center;gap:8px 16px;padding:4px 10px;box-shadow:0 1px 4px #0002}
+nav a{display:inline-flex;align-items:center;gap:.25em;min-height:44px}
+#nav-cart{font-weight:bold}
+#cart,#checkout,#plant-catalog,#shop,#about,.add-plant{scroll-margin-top:75px}
+nav,.catalog-grid,.products{min-width:0}
+.products{margin-bottom:20px}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0}
+.filters label{display:grid;gap:4px}
+.filters input,.filters select{width:100%;min-width:0;padding:10px;border:1px solid #a3b8aa;border-radius:8px;color:#173e30;background:white}
+.stock-note{grid-column:1/-1;color:#3b5645;font-size:.875rem}
+.few-left{color:#854719;font-weight:bold}
+.product h3{margin-bottom:4px}
+.product .latin{margin-top:0;color:#496351;font-style:italic}
+.flower img{width:100%;height:190px;object-fit:contain;display:block;border-radius:8px}
+.cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-bottom:1px solid #dbe5db;flex-wrap:wrap}
+.cart-line p{margin:0;overflow-wrap:anywhere}
+.cart-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cart-actions button,.secondary{min-height:44px;background:white;border:1px solid #a3b8aa;color:#173e30;padding:6px 10px}
+.cart-actions button{min-width:44px}
+#cart-feedback:empty{display:none}
+#checkout-form .secondary{font-weight:normal}
+@media(max-width:540px){main{padding:12px}section{padding:14px}.filters{grid-template-columns:1fr}.cart-line{align-items:flex-start}.cart-actions{width:100%}}
 </style>
 </head>
 <body>
@@ -51,269 +76,274 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 </header>
 <nav>
 <a href="#">მთავარი</a>
-<a href="#shop">მაღაზია</a>
 <a href="#plant-catalog">კატალოგი</a>
-<a href="#cart">კალათა <span id="cart-count"></span></a>
+<a id="nav-cart" href="#cart">კალათა <span id="cart-count"></span></a>
 <a href="#about">ჩვენ შესახებ</a>
 </nav>
 <main>
 <h2>ყვავილების ონლაინ მაღაზია</h2>
 <p>აღმოაჩინე შენი საყვარელი მცენარეები</p>
-<p>საცდელი კატალოგი</p>
-<div class="products" id="shop"></div>
 <section id="plant-catalog" aria-labelledby="catalog-heading">
 <h2 id="catalog-heading">მცენარეების კატალოგი</h2>
-<p>ფასები მითითებულია ერთ მცენარეზე.</p>
+<div id="shop" class="filters" role="search" aria-label="კატალოგში ძებნა">
+<label>მცენარის ძებნა<input id="search-plants" type="search" placeholder="სახელი, სახეობა ან ზომა"></label>
+<label>ფასი<select id="price-filter">
+<option value="">ყველა ფასი</option><option value="50">50 ₾-მდე</option><option value="100">100 ₾-მდე</option><option value="200">200 ₾-მდე</option>
+</select></label>
+</div>
+<p>ფასი მითითებულია ერთ მცენარეზე. საბოლოო მარაგს შეკვეთისას დაგიდასტურებთ.</p>
+<p id="no-results" role="status" hidden>ამ პირობებით მცენარე ვერ მოიძებნა. შეცვალე სიტყვა ან ფასი.</p>
+<div class="products" id="featured"></div>
 <div class="catalog-grid">
   <article>
     <h3>ალოკაზია</h3>
     <p lang="la">Alocasia</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
+      <li data-stock="30"><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კალათეა</h3>
     <p lang="la">Calathea</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
-      <li><span>17 სმ</span> <data value="61.87">61,87 ₾</data></li>
+      <li data-stock="150"><span>12 სმ</span> <data value="34.92">34,92 ₾</data></li>
+      <li data-stock="100"><span>17 სმ</span> <data value="61.87">61,87 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კარიოტა</h3>
     <p lang="la">Caryota mitis</p>
     <ul class="variants">
-      <li><span>1 ცალი</span> <data value="247.48">247,48 ₾</data></li>
+      <li data-stock="20"><span>1 ცალი</span> <data value="247.48">247,48 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ქლოროფიტუმი</h3>
     <p lang="la">Chlorophytum</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
+      <li data-stock="30"><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კროტონი „პეტრა“</h3>
     <p lang="la">Codiaeum ‘Petra’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="65"><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="35"><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დიფენბახია „კამილა კომპაქტა“</h3>
     <p lang="la">Dieffenbachia ‘Camilla Compacta’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="40"><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="35"><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დიფენბახია „ტროპიკ სნოუ“</h3>
     <p lang="la">Dieffenbachia ‘Tropic Snow’</p>
     <ul class="variants">
-      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
-      <li><span>21 სმ</span> <data value="89.82">89,82 ₾</data></li>
-      <li><span>35 სმ</span> <data value="138.71">138,71 ₾</data></li>
+      <li data-stock="40"><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="25"><span>21 სმ</span> <data value="89.82">89,82 ₾</data></li>
+      <li data-stock="10"><span>35 სმ</span> <data value="138.71">138,71 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>დრაცენა მარგინატა</h3>
     <p lang="la">Dracaena marginata</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 15 სმ</span> <data value="22.95">22,95 ₾</data></li>
-      <li><span>ორღეროიანი · 15 / 30 სმ</span> <data value="58.87">58,87 ₾</data></li>
-      <li><span>ორღეროიანი · 15 / 45 სმ</span> <data value="64.87">64,87 ₾</data></li>
-      <li><span>ორღეროიანი · 30 / 60 სმ</span> <data value="79.83">79,83 ₾</data></li>
-      <li><span>სამღეროიანი</span> <data value="96.80">96,80 ₾</data></li>
+      <li data-stock="30"><span>ერთღეროიანი · 15 სმ</span> <data value="22.95">22,95 ₾</data></li>
+      <li data-stock="20"><span>ორღეროიანი · 15 / 30 სმ</span> <data value="58.87">58,87 ₾</data></li>
+      <li data-stock="15"><span>ორღეროიანი · 15 / 45 სმ</span> <data value="64.87">64,87 ₾</data></li>
+      <li data-stock="15"><span>ორღეროიანი · 30 / 60 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="15"><span>სამღეროიანი</span> <data value="96.80">96,80 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>არეკას პალმა</h3>
     <p lang="la">Dypsis lutescens</p>
     <ul class="variants">
-      <li><span>24 სმ</span> <data value="296.38">296,38 ₾</data></li>
+      <li data-stock="10"><span>24 სმ</span> <data value="296.38">296,38 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ექინოკაქტუსი</h3>
     <p lang="la">Echinocactus</p>
     <ul class="variants">
-      <li><span>5.5 სმ</span> <data value="5.00">5,00 ₾</data></li>
+      <li data-stock="200"><span>5.5 სმ</span> <data value="5.00">5,00 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ეპიპრემნუმი</h3>
     <p lang="la">Epipremnum</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <data value="33.93">33,93 ₾</data></li>
-      <li><span>ხავსის საყრდენზე · 100 სმ</span> <data value="138.71">138,71 ₾</data></li>
-      <li><span>ხავსის საყრდენზე · 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
+      <li data-stock="80"><span>ჩამოსაკიდი</span> <data value="33.93">33,93 ₾</data></li>
+      <li data-stock="25"><span>ხავსის საყრდენზე · 100 სმ</span> <data value="138.71">138,71 ₾</data></li>
+      <li data-stock="30"><span>ხავსის საყრდენზე · 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ბენჯამინის ფიკუსი</h3>
     <p lang="la">Ficus benjamina</p>
     <ul class="variants">
-      <li><span>105 სმ</span> <data value="79.83">79,83 ₾</data></li>
-      <li><span>150 სმ</span> <data value="139.70">139,70 ₾</data></li>
+      <li data-stock="50"><span>105 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="15"><span>150 სმ</span> <data value="139.70">139,70 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „ბელიზი“</h3>
     <p lang="la">Ficus elastica ‘Belize’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="30"><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
       <li><span>ერთღეროიანი · 17 სმ</span> <data value="43.90">43,90 ₾</data></li>
-      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="15"><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „რობუსტა“</h3>
     <p lang="la">Ficus elastica ‘Robusta’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="40"><span>ერთღეროიანი · 12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="50"><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფიკუსი „ტინეკე“</h3>
     <p lang="la">Ficus elastica ‘Tineke’</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი · 17 სმ</span> <data value="43.90">43,90 ₾</data></li>
-      <li><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
-      <li><span>დაწნული ღეროთი</span> <data value="131.72">131,72 ₾</data></li>
+      <li data-stock="35"><span>ერთღეროიანი · 17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="15"><span>ორღეროიანი</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="12"><span>დაწნული ღეროთი</span> <data value="131.72">131,72 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფუქსია</h3>
     <p lang="la">Fuchsia</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="14.97">14,97 ₾</data></li>
-      <li><span>ჩამოსაკიდი</span> <data value="49.90">49,90 ₾</data></li>
+      <li data-stock="30"><span>12 სმ</span> <data value="14.97">14,97 ₾</data></li>
+      <li data-stock="30"><span>ჩამოსაკიდი</span> <data value="49.90">49,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ჰავორთია</h3>
     <p lang="la">Haworthia</p>
     <ul class="variants">
-      <li><span>5.5 სმ</span> <data value="6.98">6,98 ₾</data></li>
+      <li data-stock="250"><span>5.5 სმ</span> <data value="6.98">6,98 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კენტიას პალმა</h3>
     <p lang="la">Howea forsteriana</p>
     <ul class="variants">
-      <li><span>24 სმ</span> <data value="351.26">351,26 ₾</data></li>
+      <li data-stock="5"><span>24 სმ</span> <data value="351.26">351,26 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>კალანხოე</h3>
     <p lang="la">Kalanchoe</p>
     <ul class="variants">
-      <li><span>10.5 სმ</span> <data value="19.95">19,95 ₾</data></li>
-      <li><span>6 სმ</span> <data value="9.98">9,98 ₾</data></li>
+      <li data-stock="200"><span>10.5 სმ</span> <data value="19.95">19,95 ₾</data></li>
+      <li data-stock="300"><span>6 სმ</span> <data value="9.98">9,98 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>მონსტერა</h3>
     <p lang="la">Monstera</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="22.95">22,95 ₾</data></li>
-      <li><span>19 სმ</span> <data value="86.82">86,82 ₾</data></li>
-      <li><span>30 სმ</span> <data value="121.74">121,74 ₾</data></li>
+      <li data-stock="60"><span>12 სმ</span> <data value="22.95">22,95 ₾</data></li>
+      <li data-stock="25"><span>19 სმ</span> <data value="86.82">86,82 ₾</data></li>
+      <li data-stock="20"><span>30 სმ</span> <data value="121.74">121,74 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>პახირა</h3>
     <p lang="la">Pachira</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="35.92">35,92 ₾</data></li>
-      <li><span>60 სმ</span> <data value="226.52">226,52 ₾</data></li>
-      <li><span>80 სმ</span> <data value="261.44">261,44 ₾</data></li>
+      <li data-stock="40"><span>12 სმ</span> <data value="35.92">35,92 ₾</data></li>
+      <li data-stock="10"><span>60 სმ</span> <data value="226.52">226,52 ₾</data></li>
+      <li data-stock="10"><span>80 სმ</span> <data value="261.44">261,44 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>პეტუნია</h3>
     <p lang="la">Petunia</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <data value="34.92">34,92 ₾</data></li>
+      <li data-stock="30"><span>ჩამოსაკიდი</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ფილოდენდრონი „როხო კონგო“</h3>
     <p lang="la">Philodendron ‘Rojo Congo’</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
+      <li data-stock="60"><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="35"><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ვარდი</h3>
     <p lang="la">Rosa</p>
     <ul class="variants">
-      <li><span>13 სმ</span> <data value="17.97">17,97 ₾</data></li>
+      <li data-stock="100"><span>13 სმ</span> <data value="17.97">17,97 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სანსევიერია</h3>
     <p lang="la">Sansevieria</p>
     <ul class="variants">
-      <li><span>8.5 სმ</span> <data value="17.97">17,97 ₾</data></li>
-      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>14 სმ</span> <data value="33.93">33,93 ₾</data></li>
+      <li data-stock="60"><span>8.5 სმ</span> <data value="17.97">17,97 ₾</data></li>
+      <li data-stock="60"><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="35"><span>14 სმ</span> <data value="33.93">33,93 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>შეფლერა</h3>
     <p lang="la">Schefflera</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="40"><span>12 სმ</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="30"><span>17 სმ</span> <data value="43.90">43,90 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სპათიფილუმი</h3>
     <p lang="la">Spathiphyllum</p>
     <ul class="variants">
-      <li><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
+      <li data-stock="80"><span>17 სმ</span> <data value="34.92">34,92 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>სტრელიცია</h3>
     <p lang="la">Strelitzia</p>
     <ul class="variants">
-      <li><span>19 სმ</span> <data value="63.87">63,87 ₾</data></li>
+      <li data-stock="10"><span>19 სმ</span> <data value="63.87">63,87 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ტრადესკანცია</h3>
     <p lang="la">Tradescantia</p>
     <ul class="variants">
-      <li><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
+      <li data-stock="30"><span>ჩამოსაკიდი</span> <data value="29.94">29,94 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>იუკა</h3>
     <p lang="la">Yucca</p>
     <ul class="variants">
-      <li><span>ერთღეროიანი</span> <data value="26.95">26,95 ₾</data></li>
-      <li><span>ორღეროიანი · 30 / 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
-      <li><span>ორღეროიანი · 45 / 90 სმ</span> <data value="122.74">122,74 ₾</data></li>
-      <li><span>სამღეროიანი · 30 / 60 / 90 სმ</span> <data value="175.62">175,62 ₾</data></li>
-      <li><span>სამღეროიანი · 30 / 75 / 120 სმ</span> <data value="281.41">281,41 ₾</data></li>
-      <li><span>სამღეროიანი · 45 / 90 / 150 სმ</span> <data value="334.29">334,29 ₾</data></li>
+      <li data-stock="45"><span>ერთღეროიანი</span> <data value="26.95">26,95 ₾</data></li>
+      <li data-stock="20"><span>ორღეროიანი · 30 / 60 სმ</span> <data value="96.80">96,80 ₾</data></li>
+      <li data-stock="15"><span>ორღეროიანი · 45 / 90 სმ</span> <data value="122.74">122,74 ₾</data></li>
+      <li data-stock="10"><span>სამღეროიანი · 30 / 60 / 90 სმ</span> <data value="175.62">175,62 ₾</data></li>
+      <li data-stock="5"><span>სამღეროიანი · 30 / 75 / 120 სმ</span> <data value="281.41">281,41 ₾</data></li>
+      <li data-stock="5"><span>სამღეროიანი · 45 / 90 / 150 სმ</span> <data value="334.29">334,29 ₾</data></li>
     </ul>
   </article>
   <article>
     <h3>ზამიოკულკასი</h3>
     <p lang="la">Zamioculcas</p>
     <ul class="variants">
-      <li><span>12 სმ</span> <data value="43.90">43,90 ₾</data></li>
-      <li><span>17 სმ</span> <data value="79.83">79,83 ₾</data></li>
-      <li><span>21 სმ</span> <data value="131.72">131,72 ₾</data></li>
+      <li data-stock="35"><span>12 სმ</span> <data value="43.90">43,90 ₾</data></li>
+      <li data-stock="25"><span>17 სმ</span> <data value="79.83">79,83 ₾</data></li>
+      <li data-stock="15"><span>21 სმ</span> <data value="131.72">131,72 ₾</data></li>
     </ul>
   </article>
 </div>
@@ -321,9 +351,8 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <section id="cart" tabindex="-1" aria-labelledby="cart-heading">
 <h2 id="cart-heading">🛒 ჩემი კალათა</h2>
 <p id="empty-cart">კალათა ცარიელია.</p>
-<div id="items"></div>
-<h3>ჯამი: <span id="total">0</span> ₾</h3>
-<button id="buy-cart" type="button" aria-controls="checkout" aria-expanded="false" hidden>ყიდვა / შეკვეთის გაფორმება</button>
+<h3>მცენარეების ჯამი: <span id="total">0,00</span> ₾</h3>
+<button id="buy-cart" type="button" aria-controls="checkout" aria-expanded="false" hidden>ყიდვა · შეკვეთის გაფორმება</button>
 <div id="checkout" hidden>
 <h3>შეკვეთის მონაცემები</h3>
 <form id="checkout-form">
@@ -333,11 +362,15 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <label>მისამართი<input id="order-address" name="address" autocomplete="street-address" required maxlength="250"></label>
 <label>დამატებითი კომენტარი (არასავალდებულო)<textarea id="order-note" name="note" rows="2" maxlength="500"></textarea></label>
 <p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
-<button type="submit">შეკვეთის გაგზავნა WhatsApp-ზე</button>
+<button type="submit">WhatsApp-ში შეკვეთის გახსნა</button>
+<button type="button" id="copy-order" class="secondary">შეკვეთის ტექსტის კოპირება</button>
+<textarea id="manual-copy" readonly aria-label="შეკვეთის ტექსტი დასაკოპირებლად" hidden></textarea>
 <p id="checkout-status" role="status" hidden></p>
 </form>
 </div>
-<button id="clear-cart" type="button" onclick="clearCart()" hidden>კალათის გასუფთავება</button>
+<div id="items" aria-label="არჩეული მცენარეები"></div>
+<p id="cart-feedback" role="status"></p>
+<button id="clear-cart" type="button" hidden>კალათის გასუფთავება</button>
 <a id="continue-shopping" href="#plant-catalog">მცენარეების არჩევის გაგრძელება</a>
 </section>
 <section id="about">
@@ -345,175 +378,317 @@ section{background:white;padding:20px;border-radius:15px;margin-top:25px}
 <p>INDIFLORA — მცენარეების მოყვარულთა სივრცე.</p>
 <p>მცენარეები, გამწვანება და პროფესიული მოვლა.</p>
 <p>📍 ბათუმი, საქართველო</p>
+<p>შეკვეთებზე დაგვიკავშირდი <a href="tel:+995571276816">+995 571 27 68 16</a></p>
 </section>
 </main>
 <footer>© INDIFLORA 2026</footer>
 <script>
 const plants=[
-{name:"ვიოლა",price:2.5,icon:"🌸"},
-{name:"მიხაკი",price:5,icon:"🌺"},
-{name:"გარდენია",price:50,icon:"🌼"},
-{name:"ნანდინა",price:45,icon:"🌿"},
-{name:"ფიკუსი",price:80,icon:"🪴",description:"სიმაღლე: 1.35 მ · ერთღეროიანი",stock:20,image:"ficus.jpg"},
-{name:"შეფლერა",price:120,icon:"🌱"}
+{name:"ვიოლა",latin:"Viola",price:2.5,icon:"🌸"},
+{name:"მიხაკი",latin:"Dianthus",price:5,icon:"🌺"},
+{name:"გარდენია",latin:"Gardenia",price:50,icon:"🌼"},
+{name:"ნანდინა",latin:"Nandina",price:45,icon:"🌿"},
+{name:"ფიკუსი",latin:"Ficus benjamina",price:80,icon:"🪴",description:"სიმაღლე: 1.35 მ · ერთღეროიანი",stock:20,image:"ficus.jpg"},
+{name:"შეფლერა",latin:"Schefflera",price:120,icon:"🌱"}
 ];
+const byId = id => document.getElementById(id);
 const cartStorageKey = "indiflora.cart.v1";
-const productsByName = new Map(plants.map(product => [product.name, product]));
-let cart = [];
-document.getElementById("shop").innerHTML=plants.map((p,i)=>`
-<div class="product">
-<div class="flower">${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:190px;object-fit:contain;display:block;border-radius:8px" onerror="this.parentElement.textContent=\'🪴\'">` : p.icon}</div>
-<h3>${p.name}</h3>
-${p.description ? `<p>${p.description}</p>` : ""}
-${p.stock != null ? `<p>მარაგში: ${p.stock} ცალი</p>` : ""}
-<p>${p.price} ₾</p>
-<button id="shop-product-${i + 1}" type="button" onclick="addToCart(plants[${i}], this)">კალათაში დამატება</button>
-</div>`).join("");
+const productsByName = new Map();
+const cart = new Map();
+const form = byId("checkout-form");
+const buyButton = byId("buy-cart");
+let canSave = true;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function formatMoney(tetri) {
+  return (tetri / 100).toFixed(2).replace(".", ",");
+}
+
+function prepareProduct(product, container, card, id, searchText) {
+  product.tetri = Math.round(product.price * 100);
+  product.container = container;
+  product.card = card;
+  product.terms = (product.name + " " + searchText).toLocaleLowerCase("ka");
+  if (product.stock != null) {
+    const few = product.stock <= 5;
+    const note = element("small", "სიის მიხედვით: " + product.stock + " ცალი", "stock-note");
+    if (few) note.classList.add("few-left");
+    container.append(note);
+  } else if (container !== card) {
+    container.append(element("small", "რაოდენობა დასაზუსტებელია", "stock-note"));
+  }
+  const button = element("button", "კალათაში დამატება", "add-plant");
+  button.type = "button";
+  button.id = id;
+  button.setAttribute("aria-label", "კალათაში დამატება — " + product.name);
+  button.addEventListener("click", () => {
+    changeQuantity(product, 1);
+    byId("continue-shopping").href = "#" + button.id;
+    location.hash = "cart";
+    byId("cart").focus({preventScroll:true});
+    byId("cart").scrollIntoView({block:"start"});
+  });
+  container.append(button);
+  productsByName.set(product.name, product);
+}
+
+plants.forEach((plant, index) => {
+  const card = element("article", null, "product");
+  const photo = element("div", plant.icon, "flower");
+  if (plant.image) {
+    const img = element("img");
+    img.src = plant.image;
+    img.alt = "ერთღეროიანი ბენჯამინის ფიკუსი";
+    img.addEventListener("error", () => { photo.textContent = plant.icon; });
+    photo.replaceChildren(img);
+  } else {
+    photo.setAttribute("aria-hidden", "true");
+  }
+  card.append(photo, element("h3", plant.name), element("p", plant.latin, "latin"));
+  if (plant.description) card.append(element("p", plant.description));
+  card.append(element("p", formatMoney(Math.round(plant.price * 100)) + " ₾"));
+  byId("featured").append(card);
+  prepareProduct(plant, card, card, "shop-product-" + (index + 1), plant.latin + " " + (plant.description || ""));
+});
 
 let variantNumber = 0;
 for (const card of document.querySelectorAll(".catalog-grid article")) {
-  const plantName = card.querySelector("h3").textContent;
+  const name = card.querySelector("h3").textContent;
+  const latin = card.querySelector('[lang="la"]').textContent;
   for (const row of card.querySelectorAll(".variants li")) {
-    const variant = row.querySelector("span").textContent;
     const product = {
-      name: plantName + " · " + variant,
-      price: Number(row.querySelector("data").value)
+      name: name + " · " + row.querySelector("span").textContent,
+      price: Number(row.querySelector("data").value),
+      stock: row.hasAttribute("data-stock") ? Number(row.dataset.stock) : null
     };
-    productsByName.set(product.name, product);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.id = "catalog-variant-" + (++variantNumber);
-    button.textContent = "კალათაში დამატება";
-    button.setAttribute("aria-label", button.textContent + " — " + product.name);
-    button.addEventListener("click", () => addToCart(product, button));
-    row.append(button);
+    prepareProduct(product, row, card, "catalog-variant-" + (++variantNumber), latin);
   }
 }
 
+function filterCatalog() {
+  const terms = byId("search-plants").value.trim().toLocaleLowerCase("ka").split(/\s+/);
+  const maxPrice = Number(byId("price-filter").value) || Infinity;
+  const visibleCards = new Set();
+  for (const product of productsByName.values()) {
+    const show = product.price <= maxPrice && terms.every(term => product.terms.includes(term));
+    product.container.hidden = !show;
+    if (show) visibleCards.add(product.card);
+  }
+  document.querySelectorAll(".catalog-grid article").forEach(card => { card.hidden = !visibleCards.has(card); });
+  byId("featured").hidden = !plants.some(p => visibleCards.has(p.card));
+  byId("no-results").hidden = visibleCards.size > 0;
+}
+byId("search-plants").addEventListener("input", filterCatalog);
+byId("price-filter").addEventListener("change", filterCatalog);
+
 function restoreCart() {
+  if (!canSave) return;
+  let data;
   try {
-    const saved = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
-    cart = Array.isArray(saved)
-      ? saved.map(name => productsByName.get(name)).filter(Boolean)
-      : [];
+    data = localStorage.getItem(cartStorageKey);
   } catch {
-    // Keep the in-page cart when browser storage is unavailable.
+    canSave = false;
+    return;
+  }
+  cart.clear();
+  try {
+    // Original carts stored one name per unit. Continue reading and writing that format.
+    const names = JSON.parse(data || "[]");
+    if (!Array.isArray(names)) return;
+    for (const name of names) {
+      const product = productsByName.get(name);
+      const qty = cart.get(name) || 0;
+      if (product && qty < (product.stock ?? Infinity)) cart.set(name, qty + 1);
+    }
+  } catch {
+    // A damaged saved cart must not prevent a new order.
   }
 }
 
 function saveCart() {
+  if (!canSave) return;
+  const names = [];
+  for (const [name, qty] of cart) {
+    for (let n = 0; n < qty; n++) names.push(name);
+  }
   try {
-    localStorage.setItem(cartStorageKey, JSON.stringify(cart.map(product => product.name)));
+    localStorage.setItem(cartStorageKey, JSON.stringify(names));
   } catch {
-    // Shopping can continue in this tab when storage is unavailable.
+    canSave = false;
   }
 }
 
-function addToCart(product, button) {
-  cart.push(product);
+function changeQuantity(product, delta) {
+  restoreCart();
+  const qty = delta === "remove" ? 0 : Math.max(0, (cart.get(product.name) || 0) + delta);
+  if (product.stock != null && qty > product.stock) {
+    renderCart();
+    byId("cart-feedback").textContent = "სიის მიხედვით ხელმისაწვდომია " + product.stock + " ცალი.";
+    return;
+  }
+  if (qty) cart.set(product.name, qty);
+  else cart.delete(product.name);
   saveCart();
-  update();
-  document.getElementById("continue-shopping").href = "#" + button.id;
-  window.location.hash = "cart";
-  const cartSection = document.getElementById("cart");
-  cartSection.focus({preventScroll: true});
-  cartSection.scrollIntoView({block: "start"});
+  renderCart();
 }
 
-function formatPrice(price) {
-  return price.toFixed(2).replace(".", ",");
+function totalTetri() {
+  let total = 0;
+  for (const [name, qty] of cart) total += productsByName.get(name).tetri * qty;
+  return total;
 }
 
-function update() {
-  document.getElementById("cart-count").textContent = cart.length ? "(" + cart.length + ")" : "";
-  document.getElementById("empty-cart").hidden = cart.length > 0;
-  document.getElementById("clear-cart").hidden = cart.length === 0;
-  const buyButton = document.getElementById("buy-cart");
-  buyButton.hidden = cart.length === 0;
-  if (!cart.length) {
-    document.getElementById("checkout").hidden = true;
-    buyButton.setAttribute("aria-expanded", "false");
-  }
-  const lines = cart.map(product => {
-    const line = document.createElement("p");
-    line.textContent = product.name + " — " + formatPrice(product.price) + " ₾";
-    return line;
+function resetOrderText() {
+  byId("checkout-status").hidden = true;
+  byId("manual-copy").hidden = true;
+  byId("manual-copy").value = "";
+}
+
+function setCheckout(open) {
+  byId("checkout").hidden = !open;
+  buyButton.setAttribute("aria-expanded", String(open));
+}
+
+function quantityButton(product, label, action, delta, disabled) {
+  const button = element("button", label);
+  button.type = "button";
+  button.setAttribute("aria-label", action + " — " + product.name);
+  button.disabled = disabled;
+  button.addEventListener("click", () => {
+    const index = Array.from(cart.keys()).indexOf(product.name);
+    changeQuantity(product, delta);
+    const matching = Array.from(byId("items").querySelectorAll("button")).find(b =>
+      !b.disabled && b.getAttribute("aria-label") === button.getAttribute("aria-label"));
+    const nextRow = byId("items").children[Math.min(index, cart.size - 1)];
+    const focus = matching || nextRow?.querySelector("button:enabled") || byId("continue-shopping");
+    focus.focus({preventScroll:true});
   });
-  document.getElementById("items").replaceChildren(...lines);
-  const totalTetri = cart.reduce((sum, product) => sum + Math.round(product.price * 100), 0);
-  document.getElementById("total").textContent = formatPrice(totalTetri / 100);
-  document.getElementById("checkout-total").textContent = formatPrice(totalTetri / 100) + " ₾";
+  return button;
 }
 
-const buyButton = document.getElementById("buy-cart");
+function renderCart() {
+  let units = 0;
+  const fragment = document.createDocumentFragment();
+  for (const [name, qty] of cart) {
+    const p = productsByName.get(name);
+    units += qty;
+    const row = element("div", null, "cart-line");
+    const details = element("div");
+    details.append(element("strong", name), element("p", formatMoney(p.tetri) + " ₾ × " + qty + " = " + formatMoney(p.tetri * qty) + " ₾"));
+    const controls = element("div", null, "cart-actions");
+    controls.append(
+      quantityButton(p, "−", "რაოდენობის შემცირება", -1, qty <= 1),
+      element("span", qty + " ც."),
+      quantityButton(p, "+", "რაოდენობის გაზრდა", 1, p.stock != null && qty >= p.stock),
+      quantityButton(p, "ამოღება", "კალათიდან ამოღება", "remove", false)
+    );
+    row.append(details, controls);
+    fragment.append(row);
+  }
+  byId("items").replaceChildren(fragment);
+  byId("cart-count").textContent = units ? "(" + units + ")" : "";
+  byId("empty-cart").hidden = !!units;
+  byId("clear-cart").hidden = !units;
+  buyButton.hidden = !units;
+  if (!units) setCheckout(false);
+  byId("total").textContent = formatMoney(totalTetri());
+  byId("checkout-total").textContent = byId("total").textContent + " ₾";
+  byId("cart-feedback").textContent = "";
+  resetOrderText();
+}
+
 buyButton.addEventListener("click", () => {
-  if (!cart.length) return;
-  const checkout = document.getElementById("checkout");
-  checkout.hidden = false;
-  buyButton.setAttribute("aria-expanded", "true");
-  checkout.scrollIntoView({block:"start"});
-  document.getElementById("order-name").focus({preventScroll:true});
+  if (!cart.size) return;
+  setCheckout(true);
+  byId("checkout").scrollIntoView({block:"start"});
+  byId("order-name").focus({preventScroll:true});
 });
 
-document.getElementById("checkout-form").addEventListener("submit", event => {
-  event.preventDefault();
-  if (!cart.length) return;
-  const fields = ["order-name", "order-phone", "order-city", "order-address"];
-  for (const id of fields) {
-    const field = document.getElementById(id);
-    if (!field.value.trim()) {
-      field.focus();
-      return;
+function buildOrder() {
+  if (!cart.size || !form.reportValidity()) return null;
+  const fieldValue = id => byId("order-" + id).value.trim();
+  for (const key of ["name","phone","city","address"]) {
+    const field = byId("order-" + key);
+    if (!fieldValue(key)) field.setCustomValidity("გთხოვ, შეავსე ეს ველი.");
+    if (key === "phone" && !/^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/.test(fieldValue(key))) {
+      field.setCustomValidity("მიუთითე ტელეფონის ნომერი, მაგალითად 571 12 34 56.");
     }
+    if (!field.reportValidity()) return null;
   }
-  const value = id => document.getElementById(id).value.trim();
-  const grouped = new Map();
-  for (const product of cart) {
-    const existing = grouped.get(product.name);
-    if (existing) existing.qty++;
-    else grouped.set(product.name, {product, qty:1});
+  const lines = [];
+  for (const [name, qty] of cart) {
+    const product = productsByName.get(name);
+    const label = product.description ? name + " · " + product.description : name;
+    lines.push(label + " × " + qty + " — " + formatMoney(product.tetri * qty) + " ₾");
   }
-  const orderLines = Array.from(grouped.values(), ({product, qty}) =>
-    product.name + " × " + qty + " — " + formatPrice(Math.round(product.price * 100) * qty / 100) + " ₾");
-  const totalTetri = cart.reduce((sum, product) => sum + Math.round(product.price * 100), 0);
-  const message = [
-    "გამარჯობა! მსურს INDIFLORA-ზე შეკვეთის გაფორმება.",
-    "",
-    ...orderLines,
-    "",
-    "მცენარეების ჯამი: " + formatPrice(totalTetri / 100) + " ₾",
-    "სახელი: " + value("order-name"),
-    "ტელეფონი: " + value("order-phone"),
-    "ქალაქი: " + value("order-city"),
-    "მისამართი: " + value("order-address"),
-    ...(value("order-note") ? ["კომენტარი: " + value("order-note")] : []),
+  return [
+    "გამარჯობა! მსურს INDIFLORA-ზე შეკვეთის გაფორმება.", "", ...lines, "",
+    "მცენარეების ჯამი: " + formatMoney(totalTetri()) + " ₾",
+    "სახელი: " + fieldValue("name"), "ტელეფონი: " + fieldValue("phone"),
+    "ქალაქი: " + fieldValue("city"), "მისამართი: " + fieldValue("address"),
+    ...(fieldValue("note") ? ["კომენტარი: " + fieldValue("note")] : []),
     "გთხოვთ დამიდასტუროთ მარაგი, მიწოდება და გადახდის პირობები."
   ].join("\n");
-  const status = document.getElementById("checkout-status");
-  status.textContent = "WhatsApp-ში გაგზავნეთ გამზადებული შეტყობინება. კალათა შენარჩუნებულია.";
-  status.hidden = false;
-  window.location.href = "https://wa.me/995571276816?text=" + encodeURIComponent(message);
-});
-
-function clearCart() {
-  if (!cart.length || !window.confirm("ნამდვილად გსურთ კალათის გასუფთავება?")) return;
-  cart = [];
-  saveCart();
-  update();
 }
+
+function orderStatus(text) {
+  const status = byId("checkout-status");
+  status.textContent = text;
+  status.hidden = false;
+}
+
+form.addEventListener("input", event => {
+  event.target.setCustomValidity("");
+  resetOrderText();
+});
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const message = buildOrder();
+  if (!message) return;
+  orderStatus("WhatsApp-ში დააჭირე გაგზავნას.");
+  window.location.assign("https://wa.me/995571276816?text=" + encodeURIComponent(message));
+});
+byId("copy-order").addEventListener("click", async () => {
+  const message = buildOrder();
+  if (!message) return;
+  try {
+    await navigator.clipboard.writeText(message);
+    orderStatus("შეკვეთის ტექსტი დაკოპირებულია.");
+  } catch {
+    const field = byId("manual-copy");
+    field.value = message;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    orderStatus("მონიშნული ტექსტის დასაკოპირებლად აირჩიე „კოპირება“.");
+  }
+});
+byId("clear-cart").addEventListener("click", () => {
+  if (!cart.size || !window.confirm("ნამდვილად გსურთ კალათის გასუფთავება?")) return;
+  cart.clear();
+  saveCart();
+  renderCart();
+  byId("continue-shopping").focus();
+});
 
 window.addEventListener("storage", event => {
   if (event.key === cartStorageKey || event.key === null) {
     restoreCart();
-    update();
+    renderCart();
   }
 });
 window.addEventListener("pageshow", () => {
   restoreCart();
-  update();
+  renderCart();
 });
 restoreCart();
-update();
+renderCart();
 </script>
 </body>
 </html>
