@@ -7,5 +7,6 @@
     "storageBucket": "indiflora.firebasestorage.app",
     "messagingSenderId": "560524368046",
     "appId": "1:560524368046:web:ef3d0fdaa0fc73fae0753f"
-  }
+  },
+  "onlineOrders": false
 }
