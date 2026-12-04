@@ -85,6 +85,14 @@ nav,.catalog-grid,.products{min-width:0}
 #checkout-status{overflow-wrap:anywhere}
 .contact-link{display:inline-flex;align-items:center;min-height:44px;color:#173e30}
 @media(min-width:720px){.filters{grid-template-columns:2fr 1fr 1fr}}
+
+#quick-cart{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#103d2d;color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -2px 12px #0003}
+#quick-cart button{background:#f2d68a;color:#173e30;font-weight:bold;min-height:48px;max-width:55%}
+body.has-cart{padding-bottom:90px}
+#checkout-form select{width:100%;min-width:0;border:1px solid #b8c9b9;border-radius:8px;padding:11px;font:inherit;font-size:16px;background:white;color:#173e30}
+#items{margin-bottom:14px}
+#order-id-info{font-size:.9rem;color:#496351}
+#cart-feedback{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -384,24 +392,26 @@ nav,.catalog-grid,.products{min-width:0}
 <p id="empty-cart">კალათა ცარიელია.</p>
 <h3>მცენარეების ჯამი: <span id="total">0,00</span> ₾</h3>
 <button id="buy-cart" type="button" aria-controls="checkout" aria-expanded="false" hidden>ყიდვა · შეკვეთის გაფორმება</button>
+<div id="items" aria-label="არჩეული მცენარეები"></div>
+<p id="cart-feedback" role="status"></p>
 <div id="checkout" hidden>
 <h3>შეკვეთის მონაცემები</h3>
 <form id="checkout-form">
 <label>სახელი და გვარი<input id="order-name" name="name" autocomplete="name" required maxlength="120"></label>
 <label>ტელეფონის ნომერი<input id="order-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
-<label>ქალაქი<input id="order-city" name="city" autocomplete="address-level2" placeholder="მაგ. ბათუმი" required maxlength="100"></label>
+<label>ქალაქი / მუნიციპალიტეტი<select id="order-city-choice" required><option value="">აირჩიეთ ქალაქი</option><option>ბათუმი</option><option>ქობულეთი</option><option>ხელვაჩაური</option><option>ქედა</option><option>შუახევი</option><option>ხულო</option><option>თბილისი</option><option>ქუთაისი</option><option>ფოთი</option><option>ზუგდიდი</option><option>ოზურგეთი</option><option>რუსთავი</option><option value="other">სხვა ქალაქი / სოფელი</option></select></label>
+<label id="other-city-label" hidden>სხვა ქალაქი ან სოფელი<input id="order-city-other" autocomplete="address-level2" maxlength="100" disabled></label>
 <label>მისამართი<input id="order-address" name="address" autocomplete="street-address" required maxlength="250"></label>
 <label>დამატებითი კომენტარი (არასავალდებულო)<textarea id="order-note" name="note" rows="2" maxlength="500"></textarea></label>
 <p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
 <p id="order-privacy">სახელი, ნომერი და მისამართი გამოიყენება შეკვეთისა და მიწოდებისთვის. მონაცემები ამ საიტის სერვერზე არ ინახება; WhatsApp-ის გახსნისას შეკვეთის ტექსტი გადაეცემა WhatsApp-ს. შეკვეთა დადასტურებულად ჩაითვლება მხოლოდ გამყიდველის პასუხის შემდეგ.</p>
-<button type="submit">WhatsApp-ში შეკვეთის გახსნა</button>
+<p id="order-id-info">შეკვეთის ნომერი შეიქმნება გაგზავნისას. შენახული კალათა არ ნიშნავს დადასტურებულ შეკვეთას.</p>
+<button type="submit">შეკვეთა WhatsApp-ით</button>
 <button type="button" id="copy-order" class="secondary">შეკვეთის ტექსტის კოპირება</button>
 <textarea id="manual-copy" readonly aria-label="შეკვეთის ტექსტი დასაკოპირებლად" hidden></textarea>
 <p id="checkout-status" role="status" hidden></p>
 </form>
 </div>
-<div id="items" aria-label="არჩეული მცენარეები"></div>
-<p id="cart-feedback" role="status"></p>
 <button id="clear-cart" type="button" hidden>კალათის გასუფთავება</button>
 <a id="continue-shopping" href="#plant-catalog">მცენარეების არჩევის გაგრძელება</a>
 </section>
@@ -415,6 +425,7 @@ nav,.catalog-grid,.products{min-width:0}
 </section>
 </main>
 <footer>© INDIFLORA 2026</footer>
+<div id="quick-cart" hidden aria-label="კალათის სწრაფი წვდომა"><div><strong id="quick-summary"></strong><br><small>მიწოდება შეთანხმებით</small></div><button type="button" id="quick-buy">ყიდვა / შეკვეთა</button></div>
 <script>
 const plants=[
 {name:"ვიოლა",latin:"Viola",price:2.5,icon:"🌸"},
@@ -426,6 +437,24 @@ const plants=[
 ];
 const byId = id => document.getElementById(id);
 const cartStorageKey = "indiflora.cart.v1";
+const maxUnknownQuantity = 999;
+let orderReference = null;
+const cityChoice = byId("order-city-choice");
+const otherCity = byId("order-city-other");
+cityChoice.addEventListener("change", () => {
+  const other = cityChoice.value === "other";
+  byId("other-city-label").hidden = !other;
+  otherCity.disabled = !other;
+  otherCity.required = other;
+  otherCity.setCustomValidity("");
+  if (other) otherCity.focus();
+});
+function newOrderReference(){
+  const rand = new Uint32Array(1);
+  if (globalThis.crypto && crypto.getRandomValues) crypto.getRandomValues(rand);
+  else rand[0] = Math.floor(Math.random()*4294967296);
+  return "IF-" + Date.now().toString(36).toUpperCase() + "-" + rand[0].toString(36).toUpperCase();
+}
 const productsByName = new Map();
 const cart = new Map();
 const form = byId("checkout-form");
@@ -614,7 +643,7 @@ function restoreCart() {
     for (const name of names) {
       const product = productsByName.get(name);
       const qty = cart.get(name) || 0;
-      if (product && qty < (product.stock ?? Infinity)) cart.set(name, qty + 1);
+      if (product && qty < (product.stock ?? maxUnknownQuantity)) cart.set(name, qty + 1);
     }
   } catch {
     // A damaged saved cart must not prevent a new order.
@@ -638,13 +667,14 @@ function changeQuantity(product, delta) {
   restoreCart();
   if (delta !== "remove" && !Number.isInteger(delta)) return;
   const qty = delta === "remove" ? 0 : Math.max(0, (cart.get(product.name) || 0) + delta);
-  if (product.stock != null && qty > product.stock) {
+  if (qty > (product.stock ?? maxUnknownQuantity)) {
     renderCart();
-    byId("cart-feedback").textContent = "სიის მიხედვით ხელმისაწვდომია " + product.stock + " ცალი.";
+    byId("cart-feedback").textContent = product.stock == null ? "ერთ შეკვეთაზე მაქსიმუმ 999 ცალია." : "სიის მიხედვით ხელმისაწვდომია " + product.stock + " ცალი.";
     return;
   }
   if (qty) cart.set(product.name, qty);
   else cart.delete(product.name);
+  orderReference = null;
   saveCart();
   renderCart();
 }
@@ -664,6 +694,7 @@ function resetOrderText() {
 function setCheckout(open) {
   byId("checkout").hidden = !open;
   buyButton.setAttribute("aria-expanded", String(open));
+  byId("quick-cart").hidden = open || !cart.size;
 }
 
 function quantityButton(product, label, action, delta, disabled) {
@@ -696,7 +727,7 @@ function renderCart() {
     controls.append(
       quantityButton(p, "−", "რაოდენობის შემცირება", -1, qty <= 1),
       element("span", qty + " ც."),
-      quantityButton(p, "+", "რაოდენობის გაზრდა", 1, p.stock != null && qty >= p.stock),
+      quantityButton(p, "+", "რაოდენობის გაზრდა", 1, qty >= (p.stock ?? maxUnknownQuantity)),
       quantityButton(p, "ამოღება", "კალათიდან ამოღება", "remove", false)
     );
     row.append(details, controls);
@@ -707,6 +738,9 @@ function renderCart() {
   byId("empty-cart").hidden = !!units;
   byId("clear-cart").hidden = !units;
   buyButton.hidden = !units;
+  byId("quick-cart").hidden = !units || !byId("checkout").hidden;
+  byId("quick-summary").textContent = units + " ც. · " + formatMoney(totalTetri()) + " ₾";
+  document.body.classList.toggle("has-cart",!!units);
   if (!units) setCheckout(false);
   byId("total").textContent = formatMoney(totalTetri());
   byId("checkout-total").textContent = byId("total").textContent + " ₾";
@@ -714,18 +748,23 @@ function renderCart() {
   resetOrderText();
 }
 
-buyButton.addEventListener("click", () => {
+function openCheckout() {
+  restoreCart();
+  renderCart();
   if (!cart.size) return;
   setCheckout(true);
   byId("checkout").scrollIntoView({block:"start"});
   byId("order-name").focus({preventScroll:true});
-});
+}
+buyButton.addEventListener("click",openCheckout);
+byId("quick-buy").addEventListener("click",openCheckout);
 
 function buildOrder() {
+  restoreCart();
   if (!cart.size || !form.reportValidity()) return null;
-  const fieldValue = id => byId("order-" + id).value.trim();
+  const fieldValue = id => id === "city" ? (cityChoice.value === "other" ? otherCity.value.trim() : cityChoice.value) : byId("order-" + id).value.trim();
   for (const key of ["name","phone","city","address"]) {
-    const field = byId("order-" + key);
+    const field = key === "city" ? (cityChoice.value === "other" ? otherCity : cityChoice) : byId("order-" + key);
     if (!fieldValue(key)) field.setCustomValidity("გთხოვ, შეავსე ეს ველი.");
     if (key === "phone" && !/^(?=(?:\D*\d){7,15}\D*$)\+?[\d\s().-]+$/.test(fieldValue(key))) {
       field.setCustomValidity("მიუთითე ტელეფონის ნომერი, მაგალითად 571 12 34 56.");
@@ -738,8 +777,9 @@ function buildOrder() {
     const label = product.description ? name + " · " + product.description : name;
     lines.push(label + " × " + qty + " — " + formatMoney(product.tetri * qty) + " ₾");
   }
+  if (!orderReference) orderReference = newOrderReference();
   return [
-    "გამარჯობა! მსურს INDIFLORA-ზე შეკვეთის გაფორმება.", "", ...lines, "",
+    "გამარჯობა! მსურს INDIFLORA-ზე შეკვეთის გაფორმება.", "შეკვეთის ნომერი: " + orderReference, "", ...lines, "",
     "მცენარეების ჯამი: " + formatMoney(totalTetri()) + " ₾",
     "სახელი: " + fieldValue("name"), "ტელეფონი: " + fieldValue("phone"),
     "ქალაქი: " + fieldValue("city"), "მისამართი: " + fieldValue("address"),
@@ -756,6 +796,7 @@ function orderStatus(text) {
 
 form.addEventListener("input", event => {
   event.target.setCustomValidity("");
+  orderReference = null;
   resetOrderText();
 });
 form.addEventListener("submit", event => {
@@ -783,6 +824,7 @@ byId("copy-order").addEventListener("click", async () => {
 byId("clear-cart").addEventListener("click", () => {
   if (!cart.size || !window.confirm("ნამდვილად გსურთ კალათის გასუფთავება?")) return;
   cart.clear();
+  orderReference = null;
   saveCart();
   renderCart();
   byId("continue-shopping").focus();
