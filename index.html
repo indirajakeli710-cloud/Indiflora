@@ -67,6 +67,24 @@ nav,.catalog-grid,.products{min-width:0}
 #cart-feedback:empty{display:none}
 #checkout-form .secondary{font-weight:normal}
 @media(max-width:540px){main{padding:12px}section{padding:14px}.filters{grid-template-columns:1fr}.cart-line{align-items:flex-start}.cart-actions{width:100%}}
+
+.catalog-grid article{background:#fff;box-shadow:0 2px 10px #173e300b}
+.product-detail-button{background:white;color:#173e30;border:1px solid #a3b8aa;min-height:44px}
+.variants .product-detail-button{grid-column:1/-1}
+.product .product-detail-button{margin:6px}
+#product-detail{width:min(92%,480px);max-height:85vh;overflow:auto;border:1px solid #a3b8aa;border-radius:16px;padding:22px;color:#173e30;background:white}
+#product-detail::backdrop{background:#102b23a8}
+#detail-image{width:100%;max-height:260px;object-fit:contain;border-radius:10px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.detail-actions button{flex:1;min-height:44px}
+#detail-qty{width:100%;max-width:120px;padding:9px;border:1px solid #a3b8aa;border-radius:8px;font-size:16px}
+#detail-qty-label{display:grid;gap:4px}
+#catalog-count,#catalog-help,#order-privacy{color:#496351}
+#catalog-help,#order-privacy{font-size:.9rem}
+#catalog-reset{justify-self:start}
+#checkout-status{overflow-wrap:anywhere}
+.contact-link{display:inline-flex;align-items:center;min-height:44px;color:#173e30}
+@media(min-width:720px){.filters{grid-template-columns:2fr 1fr 1fr}}
 </style>
 </head>
 <body>
@@ -90,8 +108,11 @@ nav,.catalog-grid,.products{min-width:0}
 <label>ფასი<select id="price-filter">
 <option value="">ყველა ფასი</option><option value="50">50 ₾-მდე</option><option value="100">100 ₾-მდე</option><option value="200">200 ₾-მდე</option>
 </select></label>
+<label>მარაგი<select id="stock-filter"><option value="">ყველა</option><option value="listed">რაოდენობა მითითებულია</option><option value="low">5 ცალი ან ნაკლები</option><option value="unknown">დასაზუსტებელი</option></select></label>
+<button type="button" id="catalog-reset" class="secondary">ფილტრების გასუფთავება</button>
 </div>
-<p>ფასი მითითებულია ერთ მცენარეზე. საბოლოო მარაგს შეკვეთისას დაგიდასტურებთ.</p>
+<p id="catalog-count" role="status"></p>
+<p id="catalog-help">ფასი მითითებულია ერთ მცენარეზე. რაოდენობა ბოლო მოწოდებული სიის მიხედვითაა; საბოლოო მარაგს შეკვეთისას დაგიდასტურებთ.</p>
 <p id="no-results" role="status" hidden>ამ პირობებით მცენარე ვერ მოიძებნა. შეცვალე სიტყვა ან ფასი.</p>
 <div class="products" id="featured"></div>
 <div class="catalog-grid">
@@ -348,6 +369,16 @@ nav,.catalog-grid,.products{min-width:0}
   </article>
 </div>
 </section>
+<dialog id="product-detail" aria-labelledby="detail-title">
+<h2 id="detail-title"></h2><p id="detail-latin" lang="la"></p>
+<img id="detail-image" alt="" hidden>
+<p id="detail-photo-note" hidden>ფოტო ამ ეტაპზე არ არის დამატებული.</p>
+<p id="detail-size"></p><p id="detail-stock"></p>
+<h3 id="detail-price"></h3>
+<label id="detail-qty-label">რაოდენობა<input type="number" id="detail-qty" min="1" max="999" step="1" value="1" inputmode="numeric"></label>
+<p id="detail-total" aria-live="polite"></p>
+<div class="detail-actions"><button id="detail-add" type="button">კალათაში დამატება</button><button id="detail-close" class="secondary" type="button">დახურვა</button></div>
+</dialog>
 <section id="cart" tabindex="-1" aria-labelledby="cart-heading">
 <h2 id="cart-heading">🛒 ჩემი კალათა</h2>
 <p id="empty-cart">კალათა ცარიელია.</p>
@@ -362,6 +393,7 @@ nav,.catalog-grid,.products{min-width:0}
 <label>მისამართი<input id="order-address" name="address" autocomplete="street-address" required maxlength="250"></label>
 <label>დამატებითი კომენტარი (არასავალდებულო)<textarea id="order-note" name="note" rows="2" maxlength="500"></textarea></label>
 <p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
+<p id="order-privacy">სახელი, ნომერი და მისამართი გამოიყენება შეკვეთისა და მიწოდებისთვის. მონაცემები ამ საიტის სერვერზე არ ინახება; WhatsApp-ის გახსნისას შეკვეთის ტექსტი გადაეცემა WhatsApp-ს. შეკვეთა დადასტურებულად ჩაითვლება მხოლოდ გამყიდველის პასუხის შემდეგ.</p>
 <button type="submit">WhatsApp-ში შეკვეთის გახსნა</button>
 <button type="button" id="copy-order" class="secondary">შეკვეთის ტექსტის კოპირება</button>
 <textarea id="manual-copy" readonly aria-label="შეკვეთის ტექსტი დასაკოპირებლად" hidden></textarea>
@@ -378,7 +410,8 @@ nav,.catalog-grid,.products{min-width:0}
 <p>INDIFLORA — მცენარეების მოყვარულთა სივრცე.</p>
 <p>მცენარეები, გამწვანება და პროფესიული მოვლა.</p>
 <p>📍 ბათუმი, საქართველო</p>
-<p>შეკვეთებზე დაგვიკავშირდი <a href="tel:+995571276816">+995 571 27 68 16</a></p>
+<p>შეკვეთებზე დაგვიკავშირდი <a class="contact-link" href="tel:+995571276816">+995 571 27 68 16</a></p>
+<p><a class="contact-link" href="https://wa.me/995571276816">მოგვწერე WhatsApp-ში</a></p>
 </section>
 </main>
 <footer>© INDIFLORA 2026</footer>
@@ -398,6 +431,7 @@ const cart = new Map();
 const form = byId("checkout-form");
 const buyButton = byId("buy-cart");
 let canSave = true;
+let selectedDetail = null;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -435,6 +469,15 @@ function prepareProduct(product, container, card, id, searchText) {
     byId("cart").scrollIntoView({block:"start"});
   });
   container.append(button);
+  const detailsButton = element("button", "დეტალები", "product-detail-button");
+  detailsButton.type = "button";
+  detailsButton.setAttribute("aria-label", "დეტალები — " + product.name);
+  detailsButton.addEventListener("click", () => openDetails(product));
+  container.append(detailsButton);
+  if (product.stock === 0) {
+    button.disabled = true;
+    button.textContent = "ამოწურულია";
+  }
   productsByName.set(product.name, product);
 }
 
@@ -464,6 +507,8 @@ for (const card of document.querySelectorAll(".catalog-grid article")) {
   for (const row of card.querySelectorAll(".variants li")) {
     const product = {
       name: name + " · " + row.querySelector("span").textContent,
+      latin,
+      size: row.querySelector("span").textContent,
       price: Number(row.querySelector("data").value),
       stock: row.hasAttribute("data-stock") ? Number(row.dataset.stock) : null
     };
@@ -471,21 +516,86 @@ for (const card of document.querySelectorAll(".catalog-grid article")) {
   }
 }
 
+function openDetails(product) {
+  restoreCart();
+  selectedDetail = product;
+  byId("detail-title").textContent = product.name;
+  byId("detail-latin").textContent = product.latin || "";
+  byId("detail-size").textContent = product.description || (product.size ? "ზომა: " + product.size : "ზომა დასაზუსტებელია");
+  byId("detail-price").textContent = "ერთეულის ფასი: " + formatMoney(product.tetri) + " ₾";
+  const image = byId("detail-image");
+  image.hidden = !product.image;
+  byId("detail-photo-note").hidden = !!product.image;
+  if (product.image) {
+    image.alt = product.name;
+    image.src = product.image;
+  } else image.removeAttribute("src");
+  byId("detail-qty").value = 1;
+  updateDetailQuantity();
+  const dialog = byId("product-detail");
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open","");
+}
+function updateDetailQuantity() {
+  if (!selectedDetail) return;
+  const p = selectedDetail;
+  const remaining = p.stock == null ? 999 : Math.max(0,p.stock-(cart.get(p.name)||0));
+  const input = byId("detail-qty");
+  input.max = Math.max(1,remaining);
+  const qty = Number(input.value);
+  const valid = Number.isInteger(qty) && qty >= 1 && qty <= remaining;
+  byId("detail-stock").textContent = p.stock == null ? "მარაგი დასაზუსტებელია" : "სიის მიხედვით: " + p.stock + " ცალი · კალათაში: " + (cart.get(p.name)||0);
+  byId("detail-add").disabled = !valid;
+  byId("detail-total").textContent = valid ? "ჯამი: " + formatMoney(p.tetri*qty) + " ₾" : (remaining===0 ? "მითითებული მარაგი უკვე კალათაშია ან ამოწურულია." : "აირჩიე ხელმისაწვდომი რაოდენობა.");
+}
+function closeDetails() {
+  const dialog = byId("product-detail");
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+}
+byId("detail-image").addEventListener("error", () => {
+  byId("detail-image").hidden = true;
+  byId("detail-photo-note").hidden = false;
+});
+byId("detail-close").addEventListener("click", closeDetails);
+byId("detail-qty").addEventListener("input",updateDetailQuantity);
+byId("detail-add").addEventListener("click", () => {
+  if (!selectedDetail) return;
+  restoreCart();
+  updateDetailQuantity();
+  if (byId("detail-add").disabled) return;
+  changeQuantity(selectedDetail, Number(byId("detail-qty").value));
+  closeDetails();
+  location.hash="cart";
+  byId("cart").focus({preventScroll:true});
+  byId("cart").scrollIntoView({block:"start"});
+});
 function filterCatalog() {
   const terms = byId("search-plants").value.trim().toLocaleLowerCase("ka").split(/\s+/);
   const maxPrice = Number(byId("price-filter").value) || Infinity;
   const visibleCards = new Set();
+  const stockFilter = byId("stock-filter").value;
+  let matches = 0;
   for (const product of productsByName.values()) {
-    const show = product.price <= maxPrice && terms.every(term => product.terms.includes(term));
+    const stockMatch = !stockFilter || (stockFilter === "listed" && product.stock != null && product.stock > 0) || (stockFilter === "low" && product.stock != null && product.stock <= 5) || (stockFilter === "unknown" && product.stock == null);
+    const show = stockMatch && product.price <= maxPrice && terms.every(term => product.terms.includes(term));
     product.container.hidden = !show;
-    if (show) visibleCards.add(product.card);
+    if (show) { visibleCards.add(product.card); matches++; }
   }
   document.querySelectorAll(".catalog-grid article").forEach(card => { card.hidden = !visibleCards.has(card); });
   byId("featured").hidden = !plants.some(p => visibleCards.has(p.card));
   byId("no-results").hidden = visibleCards.size > 0;
+  byId("catalog-count").textContent = "ნაპოვნია " + matches + " ვარიანტი";
 }
 byId("search-plants").addEventListener("input", filterCatalog);
 byId("price-filter").addEventListener("change", filterCatalog);
+byId("stock-filter").addEventListener("change", filterCatalog);
+byId("catalog-reset").addEventListener("click", () => {
+  byId("search-plants").value = "";
+  byId("price-filter").value = "";
+  byId("stock-filter").value = "";
+  filterCatalog();
+});
 
 function restoreCart() {
   if (!canSave) return;
@@ -526,6 +636,7 @@ function saveCart() {
 
 function changeQuantity(product, delta) {
   restoreCart();
+  if (delta !== "remove" && !Number.isInteger(delta)) return;
   const qty = delta === "remove" ? 0 : Math.max(0, (cart.get(product.name) || 0) + delta);
   if (product.stock != null && qty > product.stock) {
     renderCart();
@@ -689,6 +800,7 @@ window.addEventListener("pageshow", () => {
 });
 restoreCart();
 renderCart();
+filterCatalog();
 </script>
 </body>
 </html>
