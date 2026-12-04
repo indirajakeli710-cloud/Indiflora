@@ -30,7 +30,7 @@ service cloud.firestore {
     match /indifloraOrders/{orderId} {
       allow get, list: if isAdmin();
       allow create: if isAdmin() &&
-        request.resource.data.keys().hasOnly(['status','lines','createdAt','updatedAt']) &&
+        request.resource.data.keys().hasOnly(['status','lines','createdAt','updatedAt','contact','requestUid']) &&
         request.resource.data.status == 'pending' &&
         request.resource.data.lines is list &&
         request.resource.data.lines.size() >= 1 &&
@@ -43,6 +43,38 @@ service cloud.firestore {
         ((resource.data.status == 'pending' && request.resource.data.status in ['confirmed','cancelled']) ||
          (resource.data.status == 'confirmed' && request.resource.data.status in ['shipped','cancelled']) ||
          (resource.data.status == 'shipped' && request.resource.data.status == 'completed'));
+      allow delete: if false;
+    }
+    // Verified customers may submit one pending private request per account.
+    function isCustomer(uid) {
+      return request.auth != null && request.auth.uid == uid &&
+        request.auth.token.email_verified == true;
+    }
+    function validRequest() {
+      let d = request.resource.data;
+      let c = d.contact;
+      return d.keys().hasOnly(['status','reference','lines','contact','createdAt','updatedAt']) &&
+        d.status == 'pending' &&
+        d.reference is string && d.reference.matches('IF-[A-Z0-9-]{1,75}') &&
+        d.lines is list && d.lines.size() >= 1 && d.lines.size() <= 71 &&
+        c is map && c.keys().hasOnly(['name','phone','city','address','note']) &&
+        c.name is string && c.name.size() >= 1 && c.name.size() <= 120 &&
+        c.phone is string && c.phone.size() >= 7 && c.phone.size() <= 40 &&
+        c.city is string && c.city.size() >= 1 && c.city.size() <= 100 &&
+        c.address is string && c.address.size() >= 1 && c.address.size() <= 250 &&
+        c.note is string && c.note.size() <= 500 &&
+        d.createdAt == request.time && d.updatedAt == request.time;
+    }
+    match /indifloraRequests/{uid} {
+      allow get: if isAdmin() || isCustomer(uid);
+      allow list: if isAdmin();
+      allow create: if isCustomer(uid) && validRequest();
+      allow update: if
+        (isCustomer(uid) && resource.data.status in ['accepted','rejected'] && validRequest()) ||
+        (isAdmin() && resource.data.status == 'pending' &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+         request.resource.data.updatedAt == request.time &&
+         request.resource.data.status in ['accepted','rejected']);
       allow delete: if false;
     }
     match /{document=**} {
