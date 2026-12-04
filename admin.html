@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>INDIFLORA · დაცული მართვა</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f2;color:#173e30;font:16px/1.5 Arial,sans-serif}header{background:#103d2d;color:white;padding:20px}h1{font-size:1.5rem;margin:0}header a{color:white}main{max-width:800px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin:12px 0}label{display:grid;gap:4px;margin:8px 0}input,button{font:inherit;min-height:44px;border-radius:8px;padding:10px}input{width:100%;border:1px solid #9eb3a4;min-width:0}button{background:#226b45;color:white;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}.product{border-top:1px solid #dbe5db;padding:12px 0}.row{display:flex;flex-wrap:wrap;align-items:end;gap:8px}.row>*{flex:1;min-width:120px}.note{color:#526959}.low{color:#8b4715;font-weight:bold}#status{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><header><h1>🌿 INDIFLORA · დაცული მართვა</h1><a href="./">მაღაზია</a></header><main>
+<p id="status" role="status" aria-live="polite">კავშირის შემოწმება…</p>
+<section id="login" hidden><h2>ადმინისტრატორის შესვლა</h2><form id="login-form"><label>ელფოსტა<input id="email" type="email" autocomplete="username" required></label><label>პაროლი<input id="password" type="password" autocomplete="current-password" required></label><button id="signin">შესვლა</button></form><p class="note">წვდომა მხოლოდ უფლებამოსილ Firebase ანგარიშს აქვს.</p></section>
+<section id="signed" hidden><p id="account"></p><button id="logout">გასვლა</button></section>
+<section id="workspace" hidden><h2>ცენტრალური კატალოგი</h2><p class="note">ფასები და მარაგი ინახება Firebase-ში. მომხმარებლის შეკვეთების მართვა ამ ეტაპზე არ არის ჩართული.</p><button id="init" hidden>არსებული კატალოგის პირველადი ჩატვირთვა</button><div id="editor" hidden><label>მცენარის ძებნა<input id="search" type="search"></label><p id="count"></p><div id="products"></div></div></section>
+</main><script type="module">
+const $=id=>document.getElementById(id);
+const msg=s=>{$("status").textContent=s};
+const el=(tag,t)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
+const toggle=(id,show)=>{$(id).hidden=!show};
+let auth,db,sdk,authSdk,ref,base=[],snapshot=null,allowed=false,epoch=0,busy=false;
+function valid(data){
+return data?.version===1&&Array.isArray(data.products)&&data.products.length===base.length&&data.products.every((p,i)=>p.name===base[i].name&&Number.isFinite(p.price)&&p.price>0&&p.price<=1000000&&(p.stock===null||Number.isInteger(p.stock)&&p.stock>=0&&p.stock<=1000000));
+}
+function field(title,value,step,max){const l=el("label",title),i=el("input");i.type="number";i.min="0";i.step=String(step);i.max=String(max);i.value=value??"";l.append(i);return [l,i]}
+function render(){
+const out=$("products");out.replaceChildren();if(!snapshot)return;
+const query=$("search").value.toLowerCase().trim();
+let count=0;
+for(const [i,p] of snapshot.products.entries()){
+if(query&&!p.name.toLowerCase().includes(query))continue;count++;
+const box=el("div");box.className="product";
+const stock=el("p",p.stock===null?"მარაგი დასაზუსტებელია":"მარაგი: "+p.stock+" ცალი");if(p.stock!==null&&p.stock<=5)stock.className="low";
+const [ql,q]=field("რაოდენობა (ცარიელი = უცნობი)",p.stock,1,1000000),[pl,price]=field("საცალო ფასი ₾",p.price,.01,1000000),[cl,cost]=field("თვითღირებულება ₾","",.01,740740);
+const row=el("div");row.className="row";row.append(ql,pl,cl);
+const calc=el("button","35%-ის დამატება");calc.type="button";calc.onclick=()=>{if(cost.value&&cost.checkValidity()&&Number(cost.value)>0)price.value=(Math.round(Number(cost.value)*135)/100).toFixed(2);else msg("მიუთითეთ თვითღირებულება.")};
+const save=el("button","შენახვა");save.type="button";save.disabled=busy;save.onclick=()=>{if(!q.checkValidity()||!price.value||!price.checkValidity()||Number(price.value)<=0){msg("შეამოწმეთ ფასი და რაოდენობა.");return}write(i,Math.round(Number(price.value)*100)/100,q.value===""?null:Number(q.value))};
+row.append(calc,save);box.append(el("strong",p.name),stock,row);out.append(box);
+}
+$("count").textContent="ნაჩვენებია "+count+" ვარიანტი";
+}
+async function load(token){
+const doc=await sdk.getDocFromServer(ref);if(token!==epoch||!allowed)return;
+if(!doc.exists()){snapshot=null;toggle("init",true);toggle("editor",false);msg("კატალოგი ჯერ არ არის ჩატვირთული.");return}
+const data=doc.data();if(!valid(data)||!Number.isInteger(data.revision))throw Error("catalog");
+snapshot=data;toggle("init",false);toggle("editor",true);render();msg("დაცული კატალოგი ჩაიტვირთა.");
+}
+async function write(i,price,stock){
+if(!allowed||busy||!snapshot)return;busy=true;render();const token=epoch,expected=snapshot.revision;
+try{
+await sdk.runTransaction(db,async tx=>{const doc=await tx.get(ref);if(!doc.exists())throw Error("missing");const data=doc.data();if(!valid(data)||data.revision!==expected)throw Error("conflict");const products=data.products.map(p=>({name:p.name,price:p.price,stock:p.stock}));products[i]={...products[i],price,stock};tx.set(ref,{version:1,revision:expected+1,products});});
+if(token===epoch&&allowed){await load(token);msg("ცვლილება შეინახა Firebase-ში.")}
+}catch(e){if(token===epoch&&allowed){msg("ვერ შეინახა. შესაძლო მიზეზია წვდომა ან სხვა მოწყობილობიდან განახლება.");try{await load(token)}catch{}}}
+finally{busy=false;if(token===epoch&&allowed)render()}
+}
+$("search").oninput=render;
+$("init").onclick=async()=>{if(!allowed||busy||!confirm("არსებული 71 ვარიანტი ჩაიტვირთოს ცენტრალურ ბაზაში?"))return;busy=true;$("init").disabled=true;const token=epoch;try{
+await sdk.runTransaction(db,async tx=>{const doc=await tx.get(ref);if(doc.exists())throw Error("exists");tx.set(ref,{version:1,revision:1,products:base.map(p=>({name:p.name,price:p.price,stock:p.stock}))})});if(token===epoch&&allowed)await load(token);
+}catch{if(token===epoch)msg("კატალოგი ვერ ჩაიტვირთა. გადაამოწმეთ წვდომა და ბაზა.")}finally{busy=false;$("init").disabled=false}};
+try{
+const response=await fetch("./firebase-config.json",{cache:"no-store"});if(!response.ok)throw Error();
+const config=await response.json();
+if(config.enabled!==true||!config.firebase?.apiKey||!config.firebase.authDomain||!config.firebase.appId||!config.firebase.projectId){
+msg("დაცული მართვა ჯერ არ არის გააქტიურებული: საჭიროა Firebase-ის კონფიგურაცია და წვდომის წესების გამოქვეყნება.");
+}else{
+const cr=await fetch("./catalog-stock.json",{cache:"no-store"});if(!cr.ok)throw Error();const seed=await cr.json();base=seed.products;if(base.length!==71||!valid(seed))throw Error();
+const appSdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
+authSdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+sdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+const app=appSdk.initializeApp(config.firebase);auth=authSdk.getAuth(app);db=sdk.getFirestore(app);ref=sdk.doc(db,"indifloraPublic","catalog");
+await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);
+$("login-form").onsubmit=async e=>{e.preventDefault();$("signin").disabled=true;try{await authSdk.signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch{msg("შესვლა ვერ მოხერხდა. გადაამოწმეთ მონაცემები ან კავშირი.")}finally{$("password").value="";$("signin").disabled=false}};
+$("logout").onclick=()=>authSdk.signOut(auth);
+authSdk.onAuthStateChanged(auth,async user=>{
+const token=++epoch;allowed=false;snapshot=null;$("products").replaceChildren();toggle("workspace",false);toggle("editor",false);toggle("init",false);toggle("login",!user);toggle("signed",!!user);
+if(!user){msg("შედით ადმინისტრატორის ანგარიშით.");return}
+$("account").textContent=user.email||"ანგარიში";msg("უფლებების შემოწმება…");
+try{
+const role=await sdk.getDocFromServer(sdk.doc(db,"indifloraAdmins",user.uid));if(token!==epoch)return;
+if(!role.exists()){msg("ამ ანგარიშს ადმინისტრატორის უფლება არ აქვს.");return}
+allowed=true;toggle("workspace",true);await load(token);
+}catch{if(token===epoch){allowed=false;toggle("workspace",false);msg("წვდომა ვერ დადასტურდა. შეამოწმეთ Firebase-ის წესები და კავშირი.")}}
+});
+}
+}catch{msg("Firebase-ის კავშირი ვერ გაიხსნა. მართვის მონაცემები არ არის ხელმისაწვდომი.")}
+</script></body></html>
