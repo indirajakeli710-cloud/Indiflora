@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "firebase": {
+    "projectId": "indiflora",
+    "apiKey": "",
+    "authDomain": "",
+    "appId": ""
+  }
+}
