@@ -50,7 +50,7 @@ finally{busy=false;if(token===epoch&&allowed)render()}
 $("search").oninput=render;
 $("init").onclick=async()=>{if(!allowed||busy||!confirm("არსებული 71 ვარიანტი ჩაიტვირთოს ცენტრალურ ბაზაში?"))return;busy=true;$("init").disabled=true;const token=epoch;try{
 await sdk.runTransaction(db,async tx=>{const doc=await tx.get(ref);if(doc.exists())throw Error("exists");tx.set(ref,{version:1,revision:1,products:base.map(p=>({name:p.name,price:p.price,stock:p.stock}))})});if(token===epoch&&allowed)await load(token);
-}catch{if(token===epoch)msg("კატალოგი ვერ ჩაიტვირთა. გადაამოწმეთ წვდომა და ბაზა.")}finally{busy=false;$("init").disabled=false}};
+}catch{if(token===epoch)msg("კატალოგი ვერ ჩაიტვირთა. გადაამოწმეთ წვდომა და ბაზა.")}finally{busy=false;$("init").disabled=false;if(token===epoch&&allowed)render()}};
 try{
 const response=await fetch("./firebase-config.json",{cache:"no-store"});if(!response.ok)throw Error();
 const config=await response.json();
