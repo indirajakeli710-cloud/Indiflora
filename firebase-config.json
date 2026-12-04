@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "firebase": {
     "apiKey": "AIzaSyAdSLTtKS9hBnTA3rooIq6ASV_9xG04UWk",
     "authDomain": "indiflora.firebaseapp.com",
