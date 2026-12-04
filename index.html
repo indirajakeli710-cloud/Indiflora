@@ -478,17 +478,14 @@ function prepareProduct(product, container, card, id, searchText) {
   product.container = container;
   product.card = card;
   product.terms = (product.name + " " + searchText).toLocaleLowerCase("ka");
-  if (product.stock != null) {
-    const few = product.stock <= 5;
-    const note = element("small", "სიის მიხედვით: " + product.stock + " ცალი", "stock-note");
-    if (few) note.classList.add("few-left");
-    container.append(note);
-  } else if (container !== card) {
-    container.append(element("small", "რაოდენობა დასაზუსტებელია", "stock-note"));
-  }
+  product.stockNote = element("small", "", "stock-note");
+  container.append(product.stockNote);
+  product.stockNote.textContent = product.stock == null ? "რაოდენობა დასაზუსტებელია" : "სიის მიხედვით: " + product.stock + " ცალი";
+  product.stockNote.classList.toggle("few-left",product.stock != null && product.stock <= 5);
   const button = element("button", "კალათაში დამატება", "add-plant");
   button.type = "button";
   button.id = id;
+  product.addButton = button;
   button.setAttribute("aria-label", "კალათაში დამატება — " + product.name);
   button.addEventListener("click", () => {
     changeQuantity(product, 1);
@@ -524,7 +521,8 @@ plants.forEach((plant, index) => {
   }
   card.append(photo, element("h3", plant.name), element("p", plant.latin, "latin"));
   if (plant.description) card.append(element("p", plant.description));
-  card.append(element("p", formatMoney(Math.round(plant.price * 100)) + " ₾"));
+  plant.priceNode = element("p", formatMoney(Math.round(plant.price * 100)) + " ₾");
+  card.append(plant.priceNode);
   byId("featured").append(card);
   prepareProduct(plant, card, card, "shop-product-" + (index + 1), plant.latin + " " + (plant.description || ""));
 });
@@ -541,6 +539,7 @@ for (const card of document.querySelectorAll(".catalog-grid article")) {
       price: Number(row.querySelector("data").value),
       stock: row.hasAttribute("data-stock") ? Number(row.dataset.stock) : null
     };
+    product.priceNode = row.querySelector("data");
     prepareProduct(product, row, card, "catalog-variant-" + (++variantNumber), latin);
   }
 }
@@ -840,9 +839,49 @@ window.addEventListener("pageshow", () => {
   restoreCart();
   renderCart();
 });
+async function refreshPublishedCatalog(){
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),5000);
+    let data;
+    try {
+      const response = await fetch("./catalog-stock.json",{cache:"no-store",signal:controller.signal});
+      if(!response.ok) throw Error("catalog unavailable");
+      data = await response.json();
+    } finally {clearTimeout(timer)}
+    if(data.version!==1 || !Array.isArray(data.products) || data.products.length!==productsByName.size)throw Error("catalog format");
+    const seen=new Set();
+    for(const item of data.products){
+      if(!item||!productsByName.has(item.name)||seen.has(item.name)||!Number.isFinite(item.price)||item.price<0.01||item.price>1000000||!(item.stock===null||(Number.isInteger(item.stock)&&item.stock>=0&&item.stock<=1000000)))throw Error("catalog item");
+      seen.add(item.name);
+    }
+    for(const item of data.products){
+      const p=productsByName.get(item.name);
+      p.price=item.price;p.tetri=Math.round(item.price*100);p.stock=item.stock;
+      p.priceNode.textContent=formatMoney(p.tetri)+" ₾";
+      if(p.priceNode.tagName==="DATA")p.priceNode.value=String(p.price);
+      p.stockNote.textContent=p.stock==null?"რაოდენობა დასაზუსტებელია":"სიის მიხედვით: "+p.stock+" ცალი";
+      p.stockNote.classList.toggle("few-left",p.stock!=null&&p.stock<=5);
+      p.addButton.disabled=p.stock===0;
+      p.addButton.textContent=p.stock===0?"ამოწურულია":"კალათაში დამატება";
+    }
+    orderReference=null;
+    restoreCart();
+    saveCart();
+    renderCart();
+    filterCatalog();
+    if(selectedDetail&&byId("product-detail").open){
+      byId("detail-price").textContent="ერთეულის ფასი: "+formatMoney(selectedDetail.tetri)+" ₾";
+      updateDetailQuantity();
+    }
+  }catch{
+    // Keep the embedded catalog as a fallback; seller confirms actual stock.
+  }
+}
 restoreCart();
 renderCart();
 filterCatalog();
+refreshPublishedCatalog();
 </script>
 </body>
 </html>
