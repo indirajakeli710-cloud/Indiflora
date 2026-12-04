@@ -120,6 +120,7 @@ body.has-cart{padding-bottom:90px}
 <button type="button" id="catalog-reset" class="secondary">ფილტრების გასუფთავება</button>
 </div>
 <p id="catalog-count" role="status"></p>
+<p id="catalog-sync" role="status" style="font-size:.9rem;color:#496351">კატალოგის განახლება…</p>
 <p id="catalog-help">ფასი მითითებულია ერთ მცენარეზე. რაოდენობა ბოლო მოწოდებული სიის მიხედვითაა; საბოლოო მარაგს შეკვეთისას დაგიდასტურებთ.</p>
 <p id="no-results" role="status" hidden>ამ პირობებით მცენარე ვერ მოიძებნა. შეცვალე სიტყვა ან ფასი.</p>
 <div class="products" id="featured"></div>
@@ -839,22 +840,14 @@ window.addEventListener("pageshow", () => {
   restoreCart();
   renderCart();
 });
-async function refreshPublishedCatalog(){
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),5000);
-    let data;
-    try {
-      const response = await fetch("./catalog-stock.json",{cache:"no-store",signal:controller.signal});
-      if(!response.ok) throw Error("catalog unavailable");
-      data = await response.json();
-    } finally {clearTimeout(timer)}
+function applyPublishedCatalog(data){
     if(data.version!==1 || !Array.isArray(data.products) || data.products.length!==productsByName.size)throw Error("catalog format");
     const seen=new Set();
     for(const item of data.products){
       if(!item||!productsByName.has(item.name)||seen.has(item.name)||!Number.isFinite(item.price)||item.price<0.01||item.price>1000000||!(item.stock===null||(Number.isInteger(item.stock)&&item.stock>=0&&item.stock<=1000000)))throw Error("catalog item");
       seen.add(item.name);
     }
+    const oldCart = JSON.stringify([...cart].map(([name,qty])=>[name,qty,productsByName.get(name).tetri]));
     for(const item of data.products){
       const p=productsByName.get(item.name);
       p.price=item.price;p.tetri=Math.round(item.price*100);p.stock=item.stock;
@@ -870,12 +863,37 @@ async function refreshPublishedCatalog(){
     saveCart();
     renderCart();
     filterCatalog();
+    const newCart = JSON.stringify([...cart].map(([name,qty])=>[name,qty,productsByName.get(name).tetri]));
+    if(oldCart!==newCart) byId("cart-feedback").textContent="ფასი ან მარაგი განახლდა. გადაამოწმეთ კალათა.";
     if(selectedDetail&&byId("product-detail").open){
       byId("detail-price").textContent="ერთეულის ფასი: "+formatMoney(selectedDetail.tetri)+" ₾";
       updateDetailQuantity();
     }
+}
+async function refreshPublishedCatalog(){
+  const status=byId("catalog-sync");
+  let lastRevision=0;
+  try{
+    const configResponse=await fetch("./firebase-config.json",{cache:"no-store"});
+    if(!configResponse.ok)throw Error("config");
+    const config=await configResponse.json();
+    if(config.enabled!==true)throw Error("disabled");
+    const [appSdk,dbSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")]);
+    const db=dbSdk.getFirestore(appSdk.initializeApp(config.firebase));
+    const ref=dbSdk.doc(db,"indifloraPublic","catalog");
+    dbSdk.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+      if(snap.metadata.fromCache){status.textContent="კავშირის შემოწმება — მარაგი დასადასტურებელია.";return;}
+      try{
+        if(!snap.exists())throw Error("missing");
+        const data=snap.data();
+        if(!Number.isInteger(data.revision)||data.revision<1)throw Error("revision");
+        if(data.revision>lastRevision){applyPublishedCatalog(data);lastRevision=data.revision;}
+        status.textContent="ფასები და მარაგი ცენტრალური ბაზიდან განახლებულია.";
+      }catch{status.textContent="ცენტრალური კატალოგი მიუწვდომელია. ფასები და მარაგი დასადასტურებელია."}
+    },()=>{status.textContent="ცენტრალურ ბაზასთან კავშირი ვერ დამყარდა. ფასები და მარაგი დასადასტურებელია."});
   }catch{
-    // Keep the embedded catalog as a fallback; seller confirms actual stock.
+    try{const response=await fetch("./catalog-stock.json",{cache:"no-store"});if(response.ok)applyPublishedCatalog(await response.json());}catch{}
+    status.textContent="ნაჩვენებია შენახული კატალოგი. ფასები და მარაგი დასადასტურებელია.";
   }
 }
 restoreCart();
