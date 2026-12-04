@@ -26,6 +26,25 @@ service cloud.firestore {
           request.resource.data.revision == resource.data.revision + 1));
       allow delete, list: if false;
     }
+    // Order records are private. Only authorized administrators can manage them.
+    match /indifloraOrders/{orderId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() &&
+        request.resource.data.keys().hasOnly(['status','lines','createdAt','updatedAt']) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.lines is list &&
+        request.resource.data.lines.size() >= 1 &&
+        request.resource.data.lines.size() <= 71 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        request.resource.data.updatedAt == request.time &&
+        ((resource.data.status == 'pending' && request.resource.data.status in ['confirmed','cancelled']) ||
+         (resource.data.status == 'confirmed' && request.resource.data.status in ['shipped','cancelled']) ||
+         (resource.data.status == 'shipped' && request.resource.data.status == 'completed'));
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
