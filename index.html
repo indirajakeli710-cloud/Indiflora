@@ -407,6 +407,7 @@ body.has-cart{padding-bottom:90px}
 <p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
 <p id="order-privacy">სახელი, ნომერი და მისამართი გამოიყენება შეკვეთისა და მიწოდებისთვის. მონაცემები ამ საიტის სერვერზე არ ინახება; WhatsApp-ის გახსნისას შეკვეთის ტექსტი გადაეცემა WhatsApp-ს. შეკვეთა დადასტურებულად ჩაითვლება მხოლოდ გამყიდველის პასუხის შემდეგ.</p>
 <p id="order-id-info">შეკვეთის ნომერი შეიქმნება გაგზავნისას. შენახული კალათა არ ნიშნავს დადასტურებულ შეკვეთას.</p>
+<a id="online-checkout" href="./checkout.html" class="contact-link" hidden>შეკვეთის გაფორმება პირდაპირ საიტზე</a>
 <button type="submit">შეკვეთა WhatsApp-ით</button>
 <button type="button" id="copy-order" class="secondary">შეკვეთის ტექსტის კოპირება</button>
 <textarea id="manual-copy" readonly aria-label="შეკვეთის ტექსტი დასაკოპირებლად" hidden></textarea>
@@ -878,6 +879,7 @@ async function refreshPublishedCatalog(){
     if(!configResponse.ok)throw Error("config");
     const config=await configResponse.json();
     if(config.enabled!==true)throw Error("disabled");
+    byId("online-checkout").hidden=config.onlineOrders!==true;
     const [appSdk,dbSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")]);
     const db=dbSdk.getFirestore(appSdk.initializeApp(config.firebase));
     const ref=dbSdk.doc(db,"indifloraPublic","catalog");
