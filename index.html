@@ -102,6 +102,12 @@ body.has-cart{padding-bottom:90px}
 #items{margin-bottom:14px}
 #order-id-info{font-size:.9rem;color:#496351}
 #cart-feedback{scroll-margin-top:80px}
+#guest-submit{width:100%;font-size:1.05rem;min-height:52px}
+#checkout-intro{margin:0 0 12px;color:#365546}
+#account-option{margin-top:14px;border-top:1px solid #dbe5db;padding-top:12px;font-size:.9rem}
+#account-option summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#365546}
+#account-option summary::before{content:"▸";margin-right:8px}
+#account-option[open] summary::before{content:"▾"}
 </style>
 </head>
 <body>
@@ -405,23 +411,27 @@ body.has-cart{padding-bottom:90px}
 <div id="items" aria-label="არჩეული მცენარეები"></div>
 <p id="cart-feedback" role="status"></p>
 <div id="checkout" hidden>
-<h3>შეკვეთის მონაცემები</h3>
+<h3>შეკვეთა რეგისტრაციის გარეშე</h3>
+<p id="checkout-intro">შეავსე საკონტაქტო მონაცემები და გამოგვიგზავნე შეკვეთა WhatsApp-ით. ანგარიში და პაროლი არ გჭირდება.</p>
 <form id="checkout-form">
 <label>სახელი და გვარი<input id="order-name" name="name" autocomplete="name" required maxlength="120"></label>
 <label>ტელეფონის ნომერი<input id="order-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label>ქალაქი / მუნიციპალიტეტი<select id="order-city-choice" required><option value="">აირჩიეთ ქალაქი</option><option>ბათუმი</option><option>ქობულეთი</option><option>ხელვაჩაური</option><option>ქედა</option><option>შუახევი</option><option>ხულო</option><option>თბილისი</option><option>ქუთაისი</option><option>ფოთი</option><option>ზუგდიდი</option><option>ოზურგეთი</option><option>რუსთავი</option><option value="other">სხვა ქალაქი / სოფელი</option></select></label>
 <label id="other-city-label" hidden>სხვა ქალაქი ან სოფელი<input id="order-city-other" autocomplete="address-level2" maxlength="100" disabled></label>
 <label>მისამართი<input id="order-address" name="address" autocomplete="street-address" required maxlength="250"></label>
+<label>სასურველი გადახდის მეთოდი (არასავალდებულო)<select id="order-payment"><option value="">შეთანხმებით</option><option value="ადგილზე გადახდა">ადგილზე გადახდა</option><option value="საბანკო გადარიცხვა">საბანკო გადარიცხვა</option></select></label>
 <label>დამატებითი კომენტარი (არასავალდებულო)<textarea id="order-note" name="note" rows="2" maxlength="500"></textarea></label>
-<p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების ღირებულება და გადახდის პირობები შეთანხმდება შეკვეთის დადასტურებისას. ამ ღილაკით გაიხსნება WhatsApp, სადაც თავად უნდა დააჭიროთ შეტყობინების გაგზავნას.</p>
+<p id="checkout-note">მცენარეების ჯამი: <strong id="checkout-total">0,00 ₾</strong>. მიწოდების საფასური და გადახდის მეთოდი გამყიდველთან შეთანხმდება. ონლაინ ბარათით გადახდა ჯერ არ არის ჩართული.</p>
 <p id="order-privacy">სახელი, ნომერი და მისამართი გამოიყენება შეკვეთისა და მიწოდებისთვის. მონაცემები ამ საიტის სერვერზე არ ინახება; WhatsApp-ის გახსნისას შეკვეთის ტექსტი გადაეცემა WhatsApp-ს. შეკვეთა დადასტურებულად ჩაითვლება მხოლოდ გამყიდველის პასუხის შემდეგ.</p>
 <p id="order-id-info">შეკვეთის ნომერი შეიქმნება გაგზავნისას. შენახული კალათა არ ნიშნავს დადასტურებულ შეკვეთას.</p>
-<a id="online-checkout" href="./checkout.html" class="contact-link" hidden>შეკვეთის გაფორმება პირდაპირ საიტზე</a>
-<button type="submit">შეკვეთა WhatsApp-ით</button>
+<button id="guest-submit" type="submit">შეკვეთის გაგზავნა WhatsApp-ით</button>
+<p style="margin:0;font-size:.9rem">WhatsApp-ში დააჭირე „გაგზავნას“. თანხა ავტომატურად არ ჩამოგეჭრება.</p>
 <button type="button" id="copy-order" class="secondary">შეკვეთის ტექსტის კოპირება</button>
 <textarea id="manual-copy" readonly aria-label="შეკვეთის ტექსტი დასაკოპირებლად" hidden></textarea>
 <p id="checkout-status" role="status" hidden></p>
 </form>
+<p style="font-size:.9rem">WhatsApp არ გაქვს? <a class="contact-link" href="tel:+995571276816">დაგვირეკე</a>.</p>
+<details id="account-option" hidden><summary>სხვა გზა — შეკვეთა ანგარიშით</summary><p>ეს ვარიანტი საჭიროებს რეგისტრაციას და ელფოსტის დადასტურებას.</p><a id="online-checkout" href="./checkout.html" class="contact-link">გადასვლა ანგარიშით შეკვეთაზე</a></details>
 </div>
 <button id="clear-cart" type="button" hidden>კალათის გასუფთავება</button>
 <a id="continue-shopping" href="#plant-catalog">მცენარეების არჩევის გაგრძელება</a>
@@ -764,7 +774,7 @@ function openCheckout() {
   if (!cart.size) return;
   setCheckout(true);
   byId("checkout").scrollIntoView({block:"start"});
-  byId("order-name").focus({preventScroll:true});
+  // Keep the mobile keyboard closed until the customer chooses an input.
 }
 buyButton.addEventListener("click",openCheckout);
 byId("quick-buy").addEventListener("click",openCheckout);
@@ -793,6 +803,7 @@ function buildOrder() {
     "მცენარეების ჯამი: " + formatMoney(totalTetri()) + " ₾",
     "სახელი: " + fieldValue("name"), "ტელეფონი: " + fieldValue("phone"),
     "ქალაქი: " + fieldValue("city"), "მისამართი: " + fieldValue("address"),
+    ...(fieldValue("payment") ? ["სასურველი გადახდა: " + fieldValue("payment") + " (შეთანხმებით)"] : []),
     ...(fieldValue("note") ? ["კომენტარი: " + fieldValue("note")] : []),
     "გთხოვთ დამიდასტუროთ მარაგი, მიწოდება და გადახდის პირობები."
   ].join("\n");
@@ -813,7 +824,7 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   const message = buildOrder();
   if (!message) return;
-  orderStatus("WhatsApp-ში დააჭირე გაგზავნას.");
+  orderStatus("შეკვეთა ჯერ არ გაგზავნილა. WhatsApp-ში დააჭირე „გაგზავნას“ და დაელოდე გამყიდველის პასუხს.");
   window.location.assign("https://wa.me/995571276816?text=" + encodeURIComponent(message));
 });
 byId("copy-order").addEventListener("click", async () => {
@@ -888,7 +899,7 @@ async function refreshPublishedCatalog(){
     if(!configResponse.ok)throw Error("config");
     const config=await configResponse.json();
     if(config.enabled!==true)throw Error("disabled");
-    byId("online-checkout").hidden=config.onlineOrders!==true;
+    byId("account-option").hidden=config.onlineOrders!==true;
     const [appSdk,dbSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")]);
     const db=dbSdk.getFirestore(appSdk.initializeApp(config.firebase));
     const ref=dbSdk.doc(db,"indifloraPublic","catalog");
