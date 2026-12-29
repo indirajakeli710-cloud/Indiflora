@@ -489,6 +489,7 @@ const form = byId("checkout-form");
 const buyButton = byId("buy-cart");
 let canSave = true;
 let selectedDetail = null;
+let accountOrdersAvailable = false;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -555,45 +556,45 @@ plants.forEach((plant, index) => {
   prepareProduct(plant, card, card, "shop-product-" + (index + 1), plant.latin + " " + (plant.description || ""));
 });
 
-// Owner-supplied photo listings: keep price and stock unconfirmed until supplied.
+// Owner-supplied photo listings: confirmed stock and market-based retail prices. Guest WhatsApp orders until central inventory is migrated.
 const newPlants = [
   {
     "name": "ზამიოკულკასი",
     "latin": "Zamioculcas zamiifolia",
     "image": "images/catalog-45398.webp",
-    "price": null,
+    "price": 65,
     "stock": 10
   },
   {
     "name": "ფიკუსი ელასტიკა — მუქფოთლოვანი",
     "latin": "Ficus elastica",
     "image": "images/catalog-46779.webp",
-    "price": null,
+    "price": 85,
     "stock": 15
   },
   {
     "name": "ფიკუსი ელასტიკა — მწვანეფოთლოვანი",
     "latin": "Ficus elastica",
     "image": "images/catalog-46794.webp",
-    "price": null,
+    "price": 60,
     "stock": 15
   },
   {
     "name": "ფიკუსი ელასტიკა — მოწითალო ფოთლებით",
     "latin": "Ficus elastica",
     "image": "images/catalog-46763.webp",
-    "price": null,
+    "price": 60,
     "stock": 15
   },
   {
     "name": "იუკა — მრავალღეროიანი",
     "latin": "Yucca gigantea",
     "image": "images/catalog-46750.webp",
-    "price": null,
+    "price": 130,
     "stock": 15
   }
 ];
-for (const plant of newPlants) {
+for (const [index, plant] of newPlants.entries()) {
   const card = element("article",null,"new-plant-card");
   const img = element("img");
   img.src = plant.image;
@@ -602,14 +603,11 @@ for (const plant of newPlants) {
   img.decoding = "async";
   const latin = element("p",plant.latin,"latin");
   latin.lang = "la";
-  const price = element("p",plant.price == null ? "ფასი დასაზუსტებელია" : formatMoney(Math.round(plant.price*100))+" ₾");
-  const stock = element("p",plant.stock == null ? "მარაგი დასაზუსტებელია" : "მარაგი: "+plant.stock+" ცალი","stock-note");
-  const contact = element("a","ფასისა და მარაგის კითხვა","contact-link");
-  contact.href = "https://wa.me/995571276816?text="+encodeURIComponent("გამარჯობა! მაინტერესებს "+plant.name+" — ფასი და მარაგი.");
-  card.append(img,element("h3",plant.name),latin,price,stock,contact);
-  plant.card = card;
-  plant.terms = (plant.name+" "+plant.latin).toLocaleLowerCase("ka");
+  plant.priceNode = element("p",formatMoney(Math.round(plant.price*100))+" ₾");
+  card.append(img,element("h3",plant.name),latin,plant.priceNode);
+  plant.guestOnly = true;
   byId("new-plant-grid").append(card);
+  prepareProduct(plant,card,card,"new-plant-"+(index+1),plant.latin);
 }
 
 let variantNumber = 0;
@@ -694,15 +692,6 @@ function filterCatalog() {
     const show = stockMatch && product.price <= maxPrice && terms.every(term => product.terms.includes(term));
     product.container.hidden = !show;
     if (show) { visibleCards.add(product.card); matches++; }
-  }
-  for (const plant of newPlants) {
-    const stockMatch = !stockFilter || (stockFilter === "unknown" && plant.stock == null) ||
-      (stockFilter === "listed" && plant.stock != null && plant.stock > 0) ||
-      (stockFilter === "low" && plant.stock != null && plant.stock <= 5);
-    const priceMatch = maxPrice === Infinity || (plant.price != null && plant.price <= maxPrice);
-    const show = stockMatch && priceMatch && terms.every(term => plant.terms.includes(term));
-    plant.card.hidden = !show;
-    if (show) { visibleCards.add(plant.card); matches++; }
   }
   byId("new-plant-section").hidden = !newPlants.some(p=>visibleCards.has(p.card));
   document.querySelectorAll(".catalog-grid article").forEach(card => { card.hidden = !visibleCards.has(card); });
@@ -808,6 +797,10 @@ function quantityButton(product, label, action, delta, disabled) {
   return button;
 }
 
+function updateAccountOption() {
+  const hasGuestOnly = [...cart.keys()].some(name=>productsByName.get(name)?.guestOnly);
+  byId("account-option").hidden = !accountOrdersAvailable || hasGuestOnly;
+}
 function renderCart() {
   let units = 0;
   const fragment = document.createDocumentFragment();
@@ -838,6 +831,7 @@ function renderCart() {
   if (!units) setCheckout(false);
   byId("total").textContent = formatMoney(totalTetri());
   byId("checkout-total").textContent = byId("total").textContent + " ₾";
+  updateAccountOption();
   byId("cart-feedback").textContent = "";
   resetOrderText();
 }
@@ -936,10 +930,10 @@ window.addEventListener("pageshow", () => {
   renderCart();
 });
 function applyPublishedCatalog(data){
-    if(data.version!==1 || !Array.isArray(data.products) || data.products.length!==productsByName.size)throw Error("catalog format");
+    if(data.version!==1 || !Array.isArray(data.products) || data.products.length!==productsByName.size-newPlants.length)throw Error("catalog format");
     const seen=new Set();
     for(const item of data.products){
-      if(!item||!productsByName.has(item.name)||seen.has(item.name)||!Number.isFinite(item.price)||item.price<0.01||item.price>1000000||!(item.stock===null||(Number.isInteger(item.stock)&&item.stock>=0&&item.stock<=1000000)))throw Error("catalog item");
+      if(!item||!productsByName.has(item.name)||productsByName.get(item.name).guestOnly||seen.has(item.name)||!Number.isFinite(item.price)||item.price<0.01||item.price>1000000||!(item.stock===null||(Number.isInteger(item.stock)&&item.stock>=0&&item.stock<=1000000)))throw Error("catalog item");
       seen.add(item.name);
     }
     const oldCart = JSON.stringify([...cart].map(([name,qty])=>[name,qty,productsByName.get(name).tetri]));
@@ -973,7 +967,8 @@ async function refreshPublishedCatalog(){
     if(!configResponse.ok)throw Error("config");
     const config=await configResponse.json();
     if(config.enabled!==true)throw Error("disabled");
-    byId("account-option").hidden=config.onlineOrders!==true;
+    accountOrdersAvailable=config.onlineOrders===true;
+    updateAccountOption();
     const [appSdk,dbSdk]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")]);
     const db=dbSdk.getFirestore(appSdk.initializeApp(config.firebase));
     const ref=dbSdk.doc(db,"indifloraPublic","catalog");
@@ -984,7 +979,7 @@ async function refreshPublishedCatalog(){
         const data=snap.data();
         if(!Number.isInteger(data.revision)||data.revision<1)throw Error("revision");
         if(data.revision>lastRevision){applyPublishedCatalog(data);lastRevision=data.revision;}
-        status.textContent="ფასები და მარაგი ცენტრალური ბაზიდან განახლებულია.";
+        status.textContent="ძირითადი კატალოგი ცენტრალური ბაზიდან განახლებულია; ახალი მცენარეების მარაგი დასადასტურებელია.";
       }catch{status.textContent="ცენტრალური კატალოგი მიუწვდომელია. ფასები და მარაგი დასადასტურებელია."}
     },()=>{status.textContent="ცენტრალურ ბაზასთან კავშირი ვერ დამყარდა. ფასები და მარაგი დასადასტურებელია."});
   }catch{
